@@ -177,6 +177,7 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : dynBanner('dream')}
 </footer>
 <nav class="tabbar" aria-label="아래 메뉴">${TABS.map(([u, k, n]) => `<a href="${u}"${SECTION_OF(o.url) === k ? ' aria-current="page"' : ''}>${ico(k)}${n}</a>`).join('')}</nav>
 <script src="/js/app.js" defer></script>
+${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/cp-stick.js" data-sub="dream" data-above=".tabbar" defer></script>'}
 </body>
 </html>
 `;
