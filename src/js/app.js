@@ -59,4 +59,32 @@
     document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
   }
+  /* 2026-12-13 상징 페이지 길흉 거르기 탭 */
+  var ft = document.querySelector('.ftabs');
+  if (ft) {
+    var lis = document.querySelectorAll('.vlist li[data-luck]');
+    ft.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-f]');
+      if (!b || b.disabled) return;
+      var f = b.getAttribute('data-f');
+      Array.prototype.forEach.call(ft.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      Array.prototype.forEach.call(lis, function (li) { li.hidden = f !== 'all' && li.getAttribute('data-luck') !== f; });
+    });
+  }
+  /* 상황 페이지 '이 꿈의 뜻' — 처음엔 몇 줄만, '더 읽기'로 펼친다(글은 HTML에 그대로) */
+  var fold = document.querySelector('.fold-txt');
+  if (fold && fold.scrollHeight > 260) {
+    fold.classList.add('folded');
+    var mb = document.createElement('button');
+    mb.type = 'button'; mb.className = 'fold-more'; mb.textContent = '더 읽기 ⌄';
+    mb.addEventListener('click', function () { fold.classList.remove('folded'); mb.remove(); });
+    fold.parentNode.insertBefore(mb, fold.nextSibling);
+  }
+  /* 장면 목록 — 하나를 펼치면 나머지는 닫는다 */
+  Array.prototype.forEach.call(document.querySelectorAll('.acc'), function (acc) {
+    acc.addEventListener('toggle', function (e) {
+      if (!e.target.open) return;
+      Array.prototype.forEach.call(acc.querySelectorAll('details[open]'), function (d) { if (d !== e.target) d.open = false; });
+    }, true);
+  });
 })();

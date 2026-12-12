@@ -72,6 +72,9 @@ const VD_ICON = { good: 'check', bad: 'alert', mixed: 'wave' };
 const verdict = (v) => `<div class="verdict ${v.luck}"><div class="vd-h"><span class="vd-ic">${ico(VD_ICON[v.luck], 20, '#FFFFFF', 2.6)}</span><b>${VERDICT[v.luck]}</b><span>${LUCK[v.luck]}</span></div><p>${esc(v.summary)}</p></div>`;
 const crumbNav = (items) => `<nav class="overline" aria-label="현재 위치">${items.map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>`;
 const faqBox = (qas) => `<div class="faq">${qas.map(([fq, fa]) => `<div class="qa"><h3>${esc(fq)}</h3><p>${fa}</p></div>`).join('')}</div>`;
+/* 2026-12-13 화면 개선 — 장면 풀이는 접는 목록(details), 제목을 누르면 펼친다. 내용은 HTML에 그대로 있다 */
+const sceneAcc = (rows, openFirst) => `<div class="acc">${rows.map(([k, t], i) => `<details${openFirst && i === 0 ? ' open' : ''}><summary>${esc(k)}</summary><p>${esc(t)}</p></details>`).join('')}</div>`;
+const simCards = (pairs) => `<div class="simc">${pairs.map(([x, y]) => `<a href="${vUrl(x, y)}"><b>${esc(y.title)}</b>${badge(y.luck)}</a>`).join('')}</div>`;
 const vRow = (x, y) => `<li><a href="${vUrl(x, y)}"><span>${esc(y.title)}</span>${badge(y.luck)}</a></li>`;
 /* 2026-11-21 쿠팡 다이나믹 배너를 상황 페이지(/d/<상징>/<상황>/)에서는 뺐다 — 배너를 넣은 11/16부터 상황 페이지 방문이
  * 27% 줄어 원인인지 보는 시험. 상징 페이지에는 그대로 둔다. 11/28 무렵 두 쪽을 견줘 보고 되돌리거나 다 뺀다 */
@@ -221,21 +224,23 @@ function symbolPage(s) {
   const url = sUrl(s), c = catOf(s), n = counts(s);
   const title = s.title || `${q(s)} 해몽 — ${s.name} 꿈 뜻 ${s.variants.length}가지 (길몽·흉몽 구분)`;
   const desc = s.desc || `${q(s)}의 의미를 상황별로 풀이합니다. ${s.variants.slice(0, 4).map((v) => v.title).join(', ')} 등 ${s.variants.length}가지 상황의 길흉과 해석${s.taemong ? ', 태몽 풀이' : ''}까지.`;
-  const list = s.variants.map((v) => `<li><a href="${vUrl(s, v)}">${esc(v.title)}</a> ${badge(v.luck)}<p>${esc(v.summary)}</p></li>`).join('\n');
+  /* 2026-12-13 한 줄 목록 + 길몽·흉몽·반반 거르기 탭(자바스크립트가 없으면 전부 보인다) */
+  const list = s.variants.map((v) => `<li data-luck="${v.luck}"><a href="${vUrl(s, v)}"><i class="dot ${v.luck}" aria-hidden="true"></i><span><b>${esc(v.title)}</b><small>${esc(v.summary)}</small></span>${ico('chev', 18, '#8C8273')}</a></li>`).join('\n');
+  const tabs = [['all', '전체', s.variants.length], ['good', '길몽', n.good], ['bad', '흉몽', n.bad], ['mixed', '반반', n.mixed]];
   const body = `
 ${crumbNav([['꿈첩', '/'], [c.name, cUrl(c)]])}
 <h1>${esc(s.h1 || q(s) + ' 해몽')}</h1>
 <p class="lead">${esc(s.lead)}</p>
-<div class="chips"><span>길몽 <b>${n.good}</b></span><span>흉몽 <b>${n.bad}</b></span><span>반반 <b>${n.mixed}</b></span>${s.taemong ? '<span><b>태몽</b>으로도 봄</span>' : ''}<span>${c.name}</span></div>
 
 <section>
 <h2>${esc(s.name)} 꿈, 상황별로 보기</h2>
-<ul class="vl">
+<div class="ftabs" role="group" aria-label="길흉으로 거르기">${tabs.map(([k, t, m]) => `<button type="button" data-f="${k}"${k === 'all' ? ' aria-pressed="true"' : ' aria-pressed="false"'}${m ? '' : ' disabled'}>${t} <b>${m}</b></button>`).join('')}</div>
+<ul class="vl vlist">
 ${list}
 </ul>
 </section>
 ${dynBanner('kkumcheop')}
-${SYMDEEP[s.slug] ? `<section><h2>${esc(SYMDEEP[s.slug].h2)}</h2><ul class="scenes">${SYMDEEP[s.slug].rows.map(([k, t]) => `<li><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}
+${SYMDEEP[s.slug] ? `<section><h2>${esc(SYMDEEP[s.slug].h2)}</h2>${sceneAcc(SYMDEEP[s.slug].rows, true)}</section>` : ''}
 
 <section>
 <h2>${esc(s.name)} 꿈이 뜻하는 것</h2>
@@ -283,19 +288,27 @@ function variantPage(s, v, i) {
 ${crumbNav([['꿈첩', '/'], [c.name, cUrl(c)], [q(s), sUrl(s)]])}
 <h1>${esc(v.title)}</h1>
 ${verdict(v)}
-
+${scenes.length ? `
+<section class="sc-top">
+<h2>어떤 장면이었나요?</h2>
+${sceneAcc(scenes, false)}
+</section>
+` : ''}
 <section>
 <h2>이 꿈의 뜻</h2>
+<div class="fold-txt">
 ${paras(v.body)}
 <div class="advice"><b>이렇게 해 보세요</b><p>${esc(v.advice)}</p></div>
+</div>
 </section>
-${dynBanner('kkumcheop')}
-${scenes.length ? `
+${sim.length ? `
 <section>
-<h2>꿈속 장면에 따라 달라지는 풀이</h2>
-<ul class="scenes">${scenes.map(([k, t]) => `<li><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join('')}</ul>
+<h2>비슷한 꿈</h2>
+${simCards(sim)}
 </section>
-` : ''}${dp && dp.when ? `
+` : ''}
+${dynBanner('kkumcheop')}
+${dp && dp.when ? `
 <section>
 <h2>이럴 때 자주 꿉니다</h2>
 ${paras(dp.when)}
@@ -319,14 +332,6 @@ ${sib}
 </ul>
 <a class="more-btn" href="${sUrl(s)}">${esc(q(s))} ${s.variants.length}가지 한 번에 보기${s.taemong ? ' · 태몽 풀이' : ''}</a>
 </section>
-${sim.length ? `
-<section>
-<h2>비슷한 꿈</h2>
-<ul class="vl rows">
-${sim.map(([x, y]) => vRow(x, y)).join('\n')}
-</ul>
-</section>
-` : ''}
 
 <section>
 <h2>함께 보는 꿈</h2>

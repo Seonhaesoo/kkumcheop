@@ -322,3 +322,38 @@ body .cp-dyn.cp-dyn .cp-h { display: flex; align-items: center; gap: 6px; margin
 body .cp-dyn.cp-dyn .cp-h::before { content: '광고'; font-size: 11px; font-weight: 700; color: #8a6d1f; border: 1px solid #e3c77a; border-radius: 4px; padding: 0 5px; line-height: 1.5; }
 body .cp-dyn.cp-dyn .cp-dyn-slot { min-height: 200px; }
 body .cp-dyn.cp-dyn .cp-note { color: #777; }
+
+/* 2026-12-13 화면 개선 — 상징: 거르기 탭·한 줄 목록 / 상황: 장면 접는 목록·긴 글 접기·비슷한 꿈 가로 카드 */
+.ftabs { display: flex; gap: 4px; margin: 0 0 10px; padding: 3px; background: var(--field); border-radius: 12px; }
+.ftabs button { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; }
+.ftabs button b { margin-left: 2px; font-weight: 700; }
+.ftabs button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.ftabs button:disabled { opacity: .45; cursor: default; }
+.vlist li { padding: 0; }
+.vlist li > a { display: flex; align-items: center; gap: 12px; padding: 13px 14px; font-size: 16px; font-weight: 400; }
+.vlist li > a:hover { background: var(--bg); color: var(--ink); }
+.vlist li > a > span { flex: 1; min-width: 0; }
+.vlist b { display: block; font-size: 16.5px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+.vlist small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.vlist svg { flex: none; }
+.vlist li[hidden] { display: none; }
+.dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.dot.good { background: var(--good); } .dot.bad { background: var(--bad); } .dot.mixed { background: #C08A1E; }
+.acc { display: grid; gap: 8px; }
+.acc details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.acc summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 12px 16px; font-size: 16.5px; font-weight: 700; line-height: 1.5; color: var(--ink); cursor: pointer; list-style: none; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary::after { content: '+'; flex: none; font-size: 22px; font-weight: 400; line-height: 1; color: var(--faint); }
+.acc details[open] summary::after { content: '−'; }
+.acc details[open] { border-color: var(--chip-line); }
+.doc .acc p { margin: 0; padding: 0 16px 14px; font-size: 16px; line-height: 1.75; color: #4A423A; }
+.sc-top { margin-top: 24px !important; }
+.fold-txt.folded { position: relative; max-height: 9.2em; overflow: hidden; }
+.fold-txt.folded::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.2em; background: linear-gradient(rgba(250,247,241,0), var(--bg)); }
+.fold-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--seal); cursor: pointer; }
+.simc { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.simc::-webkit-scrollbar { display: none; }
+.simc a { flex: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; width: 168px; min-height: 92px; padding: 12px 13px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; scroll-snap-align: start; }
+.simc a:hover { border-color: var(--ink); }
+.simc b { font-size: 15px; line-height: 1.45; }
+@media (min-width: 600px) { .simc { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; } .simc a { width: calc(50% - 4px); } }
