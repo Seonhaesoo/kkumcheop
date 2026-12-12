@@ -1,6 +1,7 @@
 /* 보강 풀이 — 네이버에서 많이 들어오는 상황 페이지(2026-10-13 GA4 네이버 도착 상위)에 덧붙이는 글.
  * 키는 '상징/상황'. scenes 는 꿈속 장면에 따라 달라지는 풀이, when 은 이 꿈을 자주 꾸는 때, faq 는 이 꿈만의 질문.
  * 틀로 찍지 않고 꿈마다 따로 쓴다. 고친 날은 DEEP_DATE(사이트맵 lastmod·Article dateModified). */
+import { EXTRA_SITDEEP } from './dreams/extra-1212.mjs';
 export const DEEP_DATE = '2026-10-13';
 
 export const DEEP = {
@@ -1011,3 +1012,5 @@ export const SITDEEP = {
     ],
   },
 };
+/* 2026-12-12 상황 보강 3차 */
+Object.assign(SITDEEP, EXTRA_SITDEEP);

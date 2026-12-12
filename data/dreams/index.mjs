@@ -26,6 +26,7 @@ import misc19 from './misc-19.mjs';
 import misc20 from './misc-20.mjs';
 import misc21 from './misc-21.mjs';
 import misc22 from './misc-22.mjs';
+import { EXTRA_VARIANTS } from './extra-1212.mjs';
 
 export const CATS = [
   { slug: 'animal', name: '동물', desc: '뱀·돼지·개·호랑이·용처럼 꿈에 나오는 동물의 뜻. 동물 꿈은 재물과 인연, 본능의 상징으로 가장 자주 묻는 꿈입니다.' },
@@ -43,3 +44,5 @@ export const CATS = [
 ];
 
 export const DREAMS = [...animals, ...bodyMoney, ...spiritLovePerson, ...actionNature, ...objectEtc, ...peoplePlaces, ...emotionMisc, ...misc8, ...animals2, ...bodyObject2, ...action2, ...naturePlace2, ...animalsPlaces3, ...objectBody3, ...misc15, ...misc16, ...misc17, ...misc18, ...misc19, ...misc20, ...misc21, ...misc22];
+/* 2026-12-12 상황 보강 3차(extra-1212.mjs) — 기존 상징 뒤에 상황을 붙인다 */
+for (const s of DREAMS) if (EXTRA_VARIANTS[s.slug]) s.variants.push(...EXTRA_VARIANTS[s.slug]);
