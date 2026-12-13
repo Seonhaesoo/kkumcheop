@@ -88,3 +88,126 @@
     }, true);
   });
 })();
+
+/* 2026-12-13 다시 오게 — ① 꿈 기록장: '이 꿈 기록해 두기' → 이 기기 localStorage(kkumcheop.journal.v1), /journal/ 에서 날짜별로.
+ * ② '이 꿈 꾼 오늘, 내 운세는?': 생일을 받아 사주첩 첫 화면 '#go=today&b=…' 로 보낸다. # 뒤는 서버로 가지 않고,
+ *    사주첩(app.js)이 읽자마자 주소에서 지운다. 생일은 다음에 다시 쓰도록 이 기기(kkumcheop.birth.v1)에만 둔다. */
+(function () {
+  'use strict';
+  var KEY = 'kkumcheop.journal.v1', BKEY = 'kkumcheop.birth.v1';
+  var LUCK = { good: '길몽', bad: '흉몽', mixed: '반반' };
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function ev(name, p) { try { if (window.gtag) window.gtag('event', name, p || {}); } catch (e) { /* 무시 */ } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  var TODAY = ymd(new Date());
+  function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 500))); return true; } catch (e) { return false; } }
+  function dlabel(s) { var p = s.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + '월 ' + (+p[2]) + '일 (' + WD[d.getDay()] + ')' + (s === TODAY ? ' · 오늘' : ''); }
+
+  /* ① 기록 버튼 */
+  Array.prototype.forEach.call(document.querySelectorAll('.dj'), function (box) {
+    var btn = box.querySelector('.dj-btn'), link = box.querySelector('.dj-link'), u = box.getAttribute('data-u');
+    function paint() {
+      var a = load(), done = a.some(function (x) { return x.u === u && x.d === TODAY; });
+      btn.classList.toggle('on', done);
+      btn.querySelector('span').textContent = done ? '오늘 꾼 꿈으로 기록했어요' : '이 꿈 기록해 두기';
+      link.textContent = a.length ? '내 꿈 기록 ' + a.length + '개 →' : '내 꿈 기록';
+    }
+    btn.addEventListener('click', function () {
+      var a = load();
+      if (a.some(function (x) { return x.u === u && x.d === TODAY; })) { location.href = '/journal/'; return; }
+      a.unshift({ u: u, t: box.getAttribute('data-t'), s: box.getAttribute('data-s'), l: box.getAttribute('data-l') || '', d: TODAY, ts: Date.now(), memo: '' });
+      if (!save(a)) { btn.querySelector('span').textContent = '이 브라우저는 기록을 저장할 수 없어요'; return; }
+      ev('dream_journal_add', { luck: box.getAttribute('data-l') || 'symbol', n: a.length });
+      paint();
+    });
+    paint();
+    box.hidden = false;
+  });
+
+  /* 첫 화면 — 기록이 있으면 검색창 아래 한 줄 */
+  var home = document.querySelector('.dj-home');
+  if (home) {
+    var a0 = load();
+    if (a0.length) {
+      var last = a0[0], p = last.d.split('-');
+      home.innerHTML = '<b>내 꿈 기록 ' + a0.length + '개</b><span>' + (last.d === TODAY ? '오늘 ' + esc(last.t) + ' 기록함' : '마지막 ' + (+p[1]) + '/' + (+p[2]) + ' ' + esc(last.t) + ' · 오늘 꿈도 기록해 보세요') + '</span><i aria-hidden="true">→</i>';
+      home.hidden = false;
+      home.addEventListener('click', function () { ev('dream_journal_home'); });
+    }
+  }
+
+  /* /journal/ */
+  var listEl = document.getElementById('dj-list');
+  if (listEl) {
+    var sumEl = document.getElementById('dj-sum'), emptyEl = document.getElementById('dj-empty');
+    var render = function () {
+      var a = load();
+      emptyEl.hidden = a.length > 0; sumEl.hidden = !a.length;
+      if (!a.length) { listEl.innerHTML = ''; return; }
+      var ym = TODAY.slice(0, 7), mon = a.filter(function (x) { return x.d.slice(0, 7) === ym; });
+      var c = { good: 0, bad: 0, mixed: 0 }; mon.forEach(function (x) { if (c[x.l] != null) c[x.l]++; });
+      var bySym = {}; a.forEach(function (x) { bySym[x.s] = (bySym[x.s] || 0) + 1; });
+      var top = Object.keys(bySym).sort(function (x, y) { return bySym[y] - bySym[x]; })[0];
+      var days = {}; a.forEach(function (x) { days[x.d] = 1; });
+      sumEl.innerHTML = '<div class="dj-stat"><b>' + a.length + '</b><span>기록한 꿈</span></div><div class="dj-stat"><b>' + Object.keys(days).length + '</b><span>기록한 날</span></div>' +
+        '<p class="dj-month"><b>' + (+ym.slice(5)) + '월</b> 길몽 ' + c.good + '번 · 흉몽 ' + c.bad + '번 · 반반 ' + c.mixed + '번</p>' +
+        (bySym[top] >= 2 ? '<p class="dj-rep">' + esc(top) + ' 꿈을 ' + bySym[top] + '번 꿨어요. 같은 꿈이 반복되면 마음이 아직 붙들고 있는 일이 있다는 신호로 읽어요.</p>' : '');
+      var html = '', cur = '';
+      a.forEach(function (x, i) {
+        if (x.d !== cur) { if (cur) html += '</ul>'; cur = x.d; html += '<h2 class="dj-day">' + dlabel(x.d) + '</h2><ul class="dj-ul">'; }
+        html += '<li><div class="dj-top">' + (x.l ? '<span class="luck ' + x.l + '">' + LUCK[x.l] + '</span>' : '<span class="luck none">꿈</span>') +
+          '<a href="' + esc(x.u) + '">' + esc(x.t) + '</a><button type="button" class="dj-del" data-i="' + i + '" aria-label="이 기록 지우기">×</button></div>' +
+          '<input class="dj-memo" data-i="' + i + '" maxlength="80" placeholder="한 줄 메모 (선택) — 예: 누런 뱀, 집 안" value="' + esc(x.memo) + '"></li>';
+      });
+      listEl.innerHTML = html + '</ul>';
+    };
+    listEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.dj-del'); if (!b) return;
+      var a = load(), i = +b.getAttribute('data-i');
+      if (!a[i] || !confirm('‘' + a[i].t + '’ 기록을 지울까요?')) return;
+      a.splice(i, 1); save(a); render();
+    });
+    listEl.addEventListener('change', function (e) {
+      if (!e.target.classList.contains('dj-memo')) return;
+      var a = load(), i = +e.target.getAttribute('data-i');
+      if (a[i]) { a[i].memo = e.target.value.slice(0, 80); save(a); }
+    });
+    render();
+    ev('dream_journal_view', { n: load().length });
+  }
+
+  /* ② 이 꿈 꾼 오늘, 내 운세는? */
+  var TIMES = [['', '시간 모름'], ['0030', '자시 23:30~01:29'], ['0230', '축시 01:30~03:29'], ['0430', '인시 03:30~05:29'],
+    ['0630', '묘시 05:30~07:29'], ['0830', '진시 07:30~09:29'], ['1030', '사시 09:30~11:29'], ['1230', '오시 11:30~13:29'],
+    ['1430', '미시 13:30~15:29'], ['1630', '신시 15:30~17:29'], ['1830', '유시 17:30~19:29'], ['2030', '술시 19:30~21:29'], ['2230', '해시 21:30~23:29']];
+  function opts(sel, list, val) { sel.innerHTML = list.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); }
+  function range(a, b, suf, desc) { var o = []; for (var i = a; i <= b; i++) o.push([i, i + suf]); return desc ? o.reverse() : o; }
+  var saved = null; try { saved = JSON.parse(localStorage.getItem(BKEY) || 'null'); } catch (e) { /* 무시 */ }
+  var thisYear = new Date().getFullYear();
+  Array.prototype.forEach.call(document.querySelectorAll('.sjb'), function (box) {
+    var f = box.querySelector('form'), b = saved || {};
+    opts(f.elements.y, range(1930, thisYear, '년', true), b.y || 1990);
+    opts(f.elements.m, range(1, 12, '월'), b.m || 1);
+    opts(f.elements.d, range(1, 31, '일'), b.d || 1);
+    opts(f.elements.t, TIMES, b.t || '');
+    if (b.c === 'l') f.querySelector('[name=c][value=l]').checked = true;
+    if (b.g === 'M') f.querySelector('[name=g][value=M]').checked = true;
+    var btn = f.querySelector('.sjb-btn');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var y = +f.elements.y.value, m = +f.elements.m.value, d = +f.elements.d.value, t = f.elements.t.value;
+      var c = f.querySelector('[name=c]:checked').value, g = f.querySelector('[name=g]:checked').value;
+      if (c === 's') { var dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) { btn.textContent = m + '월에는 ' + d + '일이 없어요'; setTimeout(function () { btn.textContent = '내 오늘 운세 보기'; }, 1800); return; } }
+      else if (d > 30) { btn.textContent = '음력은 30일까지예요'; setTimeout(function () { btn.textContent = '내 오늘 운세 보기'; }, 1800); return; }
+      try { localStorage.setItem(BKEY, JSON.stringify({ y: y, m: m, d: d, t: t, c: c, g: g })); } catch (err) { /* 무시 */ }
+      var url = 'https://sajucheop.com/#go=today&b=' + y + pad(m) + pad(d) + '&c=' + c + '&g=' + g + (t ? '&t=' + t : '') + '&from=dream';
+      var went = false, go = function () { if (!went) { went = true; location.href = url; } };
+      btn.disabled = true; btn.textContent = '사주첩으로 가는 중…';
+      try { if (window.gtag) { window.gtag('event', 'saju_bridge', { page: location.pathname, event_callback: go }); setTimeout(go, 700); } else go(); } catch (err) { go(); }
+    });
+    box.hidden = false;
+  });
+})();

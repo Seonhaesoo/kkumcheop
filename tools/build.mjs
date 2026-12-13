@@ -66,11 +66,26 @@ const ICON = {
   wave: '<path d="M4.5 13c2.5-3.5 5-3.5 7.5 0s5 3.5 7.5 0"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
 };
 const ico = (k, size = 24, color = 'currentColor', sw = 2) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const VD_ICON = { good: 'check', bad: 'alert', mixed: 'wave' };
 const verdict = (v) => `<div class="verdict ${v.luck}"><div class="vd-h"><span class="vd-ic">${ico(VD_ICON[v.luck], 20, '#FFFFFF', 2.6)}</span><b>${VERDICT[v.luck]}</b><span>${LUCK[v.luck]}</span></div><p>${esc(v.summary)}</p></div>`;
 const crumbNav = (items) => `<nav class="overline" aria-label="현재 위치">${items.map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>`;
+/* 2026-12-13 다시 오게 — 꿈 기록장(이 기기 localStorage 에만, /journal/ · 기록 버튼은 처음부터 보이게: 판정 바로 아래라 나중에 나타나면 화면이 밀린다)과 '이 꿈 꾼 오늘, 내 운세는?'(생일을 사주첩 주소의 # 뒤에 실어 보낸다 — # 뒤는 서버로 가지 않는다).
+ * 둘 다 자바스크립트가 채우고 보여 준다(hidden). 글 내용은 그대로라 수정일(modOf)은 바뀌지 않는다 */
+const djBtn = (u, t, s, l) => `<div class="dj" data-u="${u}" data-t="${esc(t)}" data-s="${esc(s)}" data-l="${l || ''}"><button type="button" class="dj-btn">${ico('pen', 18, 'currentColor', 2)}<span>이 꿈 기록해 두기</span></button><a class="dj-link" href="/journal/">내 꿈 기록</a></div>`;
+const sajuBox = (h) => `<section class="sjb" hidden>
+<h2>${h || '이 꿈 꾼 오늘, 내 운세는?'}</h2>
+<p class="sjb-sub">생일만 넣으면 오늘 ${tg.kor}일이 내 사주에 어떤 날인지 사주첩에서 바로 풀어 드려요.</p>
+<form class="sjb-f" novalidate>
+<div class="sjb-seg" role="radiogroup" aria-label="달력"><label><input type="radio" name="c" value="s" checked><span>양력</span></label><label><input type="radio" name="c" value="l"><span>음력</span></label></div>
+<div class="sjb-row sjb-date"><select name="y" aria-label="태어난 해"></select><select name="m" aria-label="태어난 달"></select><select name="d" aria-label="태어난 날"></select></div>
+<div class="sjb-row sjb-two"><div class="sjb-seg" role="radiogroup" aria-label="성별"><label><input type="radio" name="g" value="F" checked><span>여성</span></label><label><input type="radio" name="g" value="M"><span>남성</span></label></div><select name="t" aria-label="태어난 시간"></select></div>
+<button type="submit" class="sjb-btn">내 오늘 운세 보기</button>
+</form>
+<p class="sjb-note">생일은 이 기기와 사주첩 화면에서만 쓰여요. 서버로 보내지 않아요.</p>
+</section>`;
 const faqBox = (qas) => `<div class="faq">${qas.map(([fq, fa]) => `<div class="qa"><h3>${esc(fq)}</h3><p>${fa}</p></div>`).join('')}</div>`;
 /* 2026-12-13 화면 개선 — 장면 풀이는 접는 목록(details), 제목을 누르면 펼친다. 내용은 HTML에 그대로 있다 */
 const sceneAcc = (rows, openFirst) => `<div class="acc">${rows.map(([k, t], i) => `<details${openFirst && i === 0 ? ' open' : ''}><summary>${esc(k)}</summary><p>${esc(t)}</p></details>`).join('')}</div>`;
@@ -134,7 +149,7 @@ function shell(o) {
 <meta charset="utf-8">
 ${GA}
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="max-image-preview:large">${gNo(o.url) ? '\n<meta name="googlebot" content="noindex, follow">' : ''}
+<meta name="robots" content="${o.noindex ? 'noindex, follow' : 'max-image-preview:large'}">${gNo(o.url) ? '\n<meta name="googlebot" content="noindex, follow">' : ''}
 <link rel="alternate" type="application/rss+xml" title="새 글" href="/rss.xml">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.desc)}">
@@ -160,6 +175,7 @@ ${ld}
   ${o.home ? '' : SEARCH('top')}
   <details class="menu"><summary aria-label="메뉴">${ico('menu', 24, '#1A1612', 1.8)}</summary><div class="menu-panel">
     <p class="mp-h">꿈 찾기</p><a href="/d/">분류별 전체 목록</a><a href="/gilmong/">좋은 꿈 모음 <small>길몽</small></a><a href="/hyungmong/">조심할 꿈 모음 <small>흉몽</small></a><a href="/taemong/">태몽</a>
+    <p class="mp-h">내 기록</p><a href="/journal/">내 꿈 기록 <small>이 기기에만</small></a>
   </div></details>
 </div></header>
 <main>
@@ -231,6 +247,7 @@ function symbolPage(s) {
 ${crumbNav([['꿈첩', '/'], [c.name, cUrl(c)]])}
 <h1>${esc(s.h1 || q(s) + ' 해몽')}</h1>
 <p class="lead">${esc(s.lead)}</p>
+${djBtn(url, q(s), s.name, '')}
 
 <section>
 <h2>${esc(s.name)} 꿈, 상황별로 보기</h2>
@@ -256,6 +273,7 @@ ${dynBanner('kkumcheop')}
 <h2>오늘 꾼 꿈이라면</h2>
 ${todayBox()}
 </section>
+${sajuBox()}
 
 <section>
 <h2>함께 보는 꿈</h2>
@@ -288,6 +306,7 @@ function variantPage(s, v, i) {
 ${crumbNav([['꿈첩', '/'], [c.name, cUrl(c)], [q(s), sUrl(s)]])}
 <h1>${esc(v.title)}</h1>
 ${verdict(v)}
+${djBtn(url, v.title, s.name, v.luck)}
 ${scenes.length ? `
 <section class="sc-top">
 <h2>어떤 장면이었나요?</h2>
@@ -301,6 +320,7 @@ ${paras(v.body)}
 <div class="advice"><b>이렇게 해 보세요</b><p>${esc(v.advice)}</p></div>
 </div>
 </section>
+${sajuBox()}
 ${sim.length ? `
 <section>
 <h2>비슷한 꿈</h2>
@@ -425,6 +445,7 @@ function homePage() {
 <h1>어젯밤 무슨 꿈을<br> 꾸셨나요?</h1>
 <p class="hero-sub">꿈에 나온 것 하나만 적으면 상황별 풀이가 나와요. ${DREAMS.length}가지 꿈, ${total}가지 상황.</p>
 ${SEARCH('big')}
+<a class="dj-home" hidden href="/journal/"></a>
 <h2 class="sec hot-h">많이 찾는 꿈</h2>
 <nav class="hot" aria-label="많이 찾는 꿈">${HOT.map((s) => `<a href="${sUrl(s)}">${esc(kkum(s.name))}</a>`).join('')}</nav>
 </div></section>
@@ -512,6 +533,24 @@ function sitemap() {
   fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 }
 
+/* ---------- 내 꿈 기록 /journal/ — 이 기기에만 저장, 검색 제외·사이트맵 제외 ---------- */
+function journalPage() {
+  const url = '/journal/';
+  const body = `
+${crumbNav([['꿈첩', '/']])}
+<h1>내 꿈 기록</h1>
+<p class="lead">꿈 풀이 페이지에서 ‘이 꿈 기록해 두기’를 누르면 여기에 날짜별로 모여요. 기록은 이 기기(브라우저)에만 남고 어디로도 보내지 않아요.</p>
+<div id="dj-sum" class="dj-sum" hidden></div>
+<div id="dj-list" class="dj-list"></div>
+<div id="dj-empty" class="dj-empty" hidden><b>아직 기록한 꿈이 없어요</b><p>아침에 꾼 꿈을 찾아보고 ‘이 꿈 기록해 두기’를 눌러 보세요. 같은 꿈을 다시 꾸는지, 길몽이 몇 번이었는지 여기서 볼 수 있어요.</p></div>
+${sajuBox('오늘 꾼 꿈과 함께, 내 오늘 운세는?')}
+`;
+  const html = shell({ url, title: '내 꿈 기록 — 꿈첩', desc: '꿈첩에서 기록한 꿈을 날짜별로 모아 봅니다. 기록은 이 기기에만 남습니다.', body, noindex: true, noDyn: true });
+  const file = path.join(OUT, 'journal', 'index.html');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, html);
+}
+
 /* ---------- 실행 ---------- */
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -521,7 +560,7 @@ fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 for (const s of DREAMS) { symbolPage(s); s.variants.forEach((v, i) => variantPage(s, v, i)); }
 CATS.forEach((c) => { if (DREAMS.some((s) => s.cat === c.slug)) catPage(c); });
 luckPage('good'); luckPage('bad'); taemongPage();
-homePage(); dictPage(); staticPages(); indexJson(); sitemap();
+homePage(); dictPage(); staticPages(); journalPage(); indexJson(); sitemap();
 console.log(`꿈첩 빌드 완료: 상징 ${DREAMS.length}, 상황 ${DREAMS.reduce((a, s) => a + s.variants.length, 0)}, 페이지 ${urls.length} · 오늘 ${tg.kor}일`);
 
 /* RSS 피드 — 네이버 서치어드바이저에 한 번 등록하면 새 글을 알아서 가져간다 (tools/feeds.mjs) */
