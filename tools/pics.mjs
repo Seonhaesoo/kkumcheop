@@ -234,6 +234,8 @@ const TINTS = [[/흰|하얀|백(색)?/, '#FFFFFF'], [/검은|까만|시커먼/, 
 const svg = (inner, size, cls = '') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 export const iconOf = (s) => ICONS[s.slug] || CAT_ICONS[s.cat] || CAT_ICONS.object;
 export const hasOwnIcon = (s) => !!ICONS[s.slug];
+/* 상징 그림 하나(첫 화면 '많이 찾는 꿈' 등) */
+export const iconSvg = (s, size = 34) => svg(iconOf(s), size, 'hot-svg');
 
 /* 장면 카드 그림: 색 동그라미(있으면) + 상징 그림 + 표시 */
 export function variantPic(s, v) {

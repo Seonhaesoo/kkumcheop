@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { DREAMS, CATS } from '../data/dreams/index.mjs';
 import { coupangBox, hasCoupang, dynBanner } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
-import { variantPic, heroPic } from './pics.mjs';
+import { variantPic, heroPic, iconSvg } from './pics.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
@@ -434,7 +434,7 @@ function homePage() {
   const all = DREAMS.flatMap((s) => s.variants);
   const nGood = all.filter((v) => v.luck === 'good').length, nBad = all.filter((v) => v.luck === 'bad').length, nTae = DREAMS.filter((s) => s.taemong).length;
   /* 많이 찾는 꿈 칩 — 네이버·구글에서 많이 들어오는 상징 */
-  const HOT = ['snake', 'pig', 'poop', 'teeth', 'money', 'death', 'ancestor', 'water', 'ex', 'bug'].map((k) => bySlug[k]).filter(Boolean);
+  const HOT = ['snake', 'pig', 'poop', 'teeth', 'money', 'death', 'ancestor', 'water', 'ex', 'bug', 'urine', 'child'].map((k) => bySlug[k]).filter(Boolean);
   const kkum = (n) => (/는$/.test(n) ? n + ' 꿈' : n);
   const tiles = CATS.map((c) => {
     const list = DREAMS.filter((s) => s.cat === c.slug);
@@ -454,7 +454,7 @@ function homePage() {
 ${SEARCH('big')}
 <a class="dj-home" hidden href="/journal/"></a>
 <h2 class="sec hot-h">많이 찾는 꿈</h2>
-<nav class="hot" aria-label="많이 찾는 꿈">${HOT.map((s) => `<a href="${sUrl(s)}">${esc(kkum(s.name))}</a>`).join('')}</nav>
+<nav class="hot" aria-label="많이 찾는 꿈">${HOT.map((s) => `<a href="${sUrl(s)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(kkum(s.name))}</a>`).join('')}</nav>
 </div></section>
 <div class="wrap home-cp">${dynBanner('kkumcheop')}</div>
 <div class="wrap hg">

@@ -255,3 +255,33 @@
     box.addEventListener('click', function (e) { if (e.target.closest('a')) { clearTimeout(timer); log('pick'); } });
   });
 })();
+
+/* 2026-12-13 아침 빠른 찾기 · 또 꾼 꿈
+ * ① 첫 화면을 아침 5~10시에 열면 인사말로 바꾼다(꿈첩은 6~9시에 가장 많이 온다). 글 자체는 HTML 그대로라 검색엔진에는 그대로 보인다.
+ * ② 꿈 기록장(kkumcheop.journal.v1)에 같은 상징이 있으면 '이 꿈, ○월 ○일에도 기록했어요'를 기록 버튼 아래에. */
+(function () {
+  'use strict';
+  function ev(n, p) { try { if (window.gtag) window.gtag('event', n, p || {}); } catch (e) { /* 무시 */ } }
+  var h = new Date().getHours();
+  var h1 = document.querySelector('body.home .hero h1');
+  if (h1 && h >= 5 && h < 10) {
+    h1.innerHTML = '좋은 아침이에요.<br> 어젯밤 무슨 꿈을 꾸셨나요?';
+    var hot = document.querySelector('.hot-h');
+    if (hot) hot.textContent = '아침에 많이 찾는 꿈';
+    ev('morning_home', { hour: h });
+  }
+  var box = document.querySelector('.dj');
+  if (!box) return;
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem('kkumcheop.journal.v1') || '[]') || []; } catch (e) { list = []; }
+  var sym = box.getAttribute('data-s'), now = new Date();
+  var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  var same = list.filter(function (x) { return x && x.s === sym && x.d && x.d !== today; });
+  if (!same.length) return;
+  var last = same[0].d.split('-');
+  var p = document.createElement('p');
+  p.className = 'dj-again';
+  p.innerHTML = '🌙 ' + sym + ' 꿈, <b>' + (+last[1]) + '월 ' + (+last[2]) + '일</b>에도 기록했어요' + (same.length >= 2 ? ' · 지금까지 ' + same.length + '번' : '') + '. <a href="/journal/">내 꿈 기록 보기 →</a>';
+  box.parentNode.insertBefore(p, box.nextSibling);
+  ev('dream_again', { n: same.length });
+})();
