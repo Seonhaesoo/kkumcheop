@@ -398,3 +398,36 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .sjb-seg input:focus-visible + span { outline: 2px solid #E0B04A; }
 .sjb-btn { min-height: 52px; border: 0; border-radius: 14px; background: #E0B04A; color: #1A1612; font: 700 17px var(--sans); cursor: pointer; }
 .sjb .sjb-note { margin: 10px 0 0; font-size: 13px; color: #A99D8B; text-align: center; }
+
+/* 2026-12-13 시안 C — 상징 페이지 밤하늘 그림 + 그림 카드 가로 넘김 */
+.shero { position: relative; height: 160px; margin: 12px 0 6px; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #2A2340 0%, #46385A 58%, #765868 100%); }
+.hero-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.doc .shero-cap, .shero-cap { position: absolute; left: 16px; bottom: 12px; margin: 0; color: #FFFFFF; line-height: 1.35; }
+.shero-cap b { display: block; font-family: var(--serif); font-size: 19px; }
+.shero-cap span { font-size: 13px; opacity: .88; }
+.rail-h { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 8px; }
+.doc .rail-h h3, .rail-h h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+.rail-h h3 b { color: var(--muted); font-weight: 600; }
+.rail-hint { font-size: 12.5px; color: var(--faint); }
+.rail { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.vc { flex: none; width: 150px; scroll-snap-align: start; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; }
+.vc:hover { border-color: var(--chip-line); box-shadow: 0 4px 14px rgba(26, 22, 18, .08); }
+.vc .pic { height: 96px; display: grid; place-items: center; }
+.vc .pic.good { background: linear-gradient(160deg, #EEF7F1, #D9EEE1); }
+.vc .pic.bad { background: linear-gradient(160deg, #FDF1EE, #F6DAD5); }
+.vc .pic.mixed { background: linear-gradient(160deg, #FDF6E7, #F5E5BF); }
+.pic-in { position: relative; display: grid; place-items: center; width: 70px; height: 70px; }
+.pic-tint { position: absolute; inset: 6px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(58, 47, 37, .12); }
+.pic-ic { position: relative; color: #3A2F25; }
+.pic-ic.dark { color: #FFFFFF; }
+.pic-badge { position: absolute; right: -4px; bottom: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; color: #3A2F25; box-shadow: 0 1px 4px rgba(26, 22, 18, .18); }
+.vc .cap { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px 12px; flex: 1; }
+.vc .cap b { font-size: 14.5px; line-height: 1.4; color: var(--ink); }
+.vc .cap small { font-size: 12.5px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.vc .cap .luck { align-self: flex-start; margin-top: auto; }
+@media (min-width: 760px) {
+  .rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); overflow: visible; margin: 0; padding: 2px 0 6px; }
+  .vc { width: auto; }
+  .rail-hint { display: none; }
+  .shero { height: 190px; }
+}

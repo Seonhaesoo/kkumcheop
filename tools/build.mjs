@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { DREAMS, CATS } from '../data/dreams/index.mjs';
 import { coupangBox, hasCoupang, dynBanner } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
+import { variantPic, heroPic } from './pics.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
@@ -240,9 +241,12 @@ function symbolPage(s) {
   const url = sUrl(s), c = catOf(s), n = counts(s);
   const title = s.title || `${q(s)} 해몽 — ${s.name} 꿈 뜻 ${s.variants.length}가지 (길몽·흉몽 구분)`;
   const desc = s.desc || `${q(s)}의 의미를 상황별로 풀이합니다. ${s.variants.slice(0, 4).map((v) => v.title).join(', ')} 등 ${s.variants.length}가지 상황의 길흉과 해석${s.taemong ? ', 태몽 풀이' : ''}까지.`;
-  /* 2026-12-13 한 줄 목록 + 길몽·흉몽·반반 거르기 탭(자바스크립트가 없으면 전부 보인다) */
-  const list = s.variants.map((v) => `<li data-luck="${v.luck}"><a href="${vUrl(s, v)}"><i class="dot ${v.luck}" aria-hidden="true"></i><span><b>${esc(v.title)}</b><small>${esc(v.summary)}</small></span>${ico('chev', 18, '#8C8273')}</a></li>`).join('\n');
-  const tabs = [['all', '전체', s.variants.length], ['good', '길몽', n.good], ['bad', '흉몽', n.bad], ['mixed', '반반', n.mixed]];
+  /* 2026-12-13 시안 C — 맨 위 밤하늘 그림(heroPic) + 길몽·흉몽·반반별 그림 카드 가로 넘김(PC 는 격자). 그림은 tools/pics.mjs(SVG 코드).
+   * 카드에 제목·한 줄 풀이·길흉 글자가 그대로 있다(풀이는 세 줄까지 보이고 나머지는 말줄임) */
+  const groups = ['good', 'bad', 'mixed'].map((k) => [k, s.variants.filter((v) => v.luck === k)]).filter(([, a]) => a.length).sort((a, b) => b[1].length - a[1].length);
+  const card = (v) => `<a class="vc" href="${vUrl(s, v)}"><span class="pic ${v.luck}">${variantPic(s, v)}</span><span class="cap"><b>${esc(v.title)}</b><small>${esc(v.summary)}</small>${badge(v.luck)}</span></a>`;
+  const rails = groups.map(([k, a]) => `<div class="rail-h"><h3>${LUCK[k]} <b>${a.length}</b></h3>${a.length > 2 ? '<span class="rail-hint">옆으로 넘겨 보세요 →</span>' : ''}</div>\n<div class="rail">${a.map(card).join('')}</div>`).join('\n');
+  const hero = `<div class="shero">${heroPic(s)}<p class="shero-cap"><b>${esc(s.name)} 꿈 ${s.variants.length}가지 장면</b><span>${groups.map(([k, a]) => `${LUCK[k]} ${a.length}`).join(' · ')}</span></p></div>`;
   const body = `
 ${crumbNav([['꿈첩', '/'], [c.name, cUrl(c)]])}
 <h1>${esc(s.h1 || q(s) + ' 해몽')}</h1>
@@ -251,10 +255,8 @@ ${djBtn(url, q(s), s.name, '')}
 
 <section>
 <h2>${esc(s.name)} 꿈, 상황별로 보기</h2>
-<div class="ftabs" role="group" aria-label="길흉으로 거르기">${tabs.map(([k, t, m]) => `<button type="button" data-f="${k}"${k === 'all' ? ' aria-pressed="true"' : ' aria-pressed="false"'}${m ? '' : ' disabled'}>${t} <b>${m}</b></button>`).join('')}</div>
-<ul class="vl vlist">
-${list}
-</ul>
+${hero}
+${rails}
 </section>
 ${dynBanner('kkumcheop')}
 ${SYMDEEP[s.slug] ? `<section><h2>${esc(SYMDEEP[s.slug].h2)}</h2>${sceneAcc(SYMDEEP[s.slug].rows, true)}</section>` : ''}
