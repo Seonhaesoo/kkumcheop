@@ -158,6 +158,9 @@ ${GA}
 <meta name="naver-site-verification" content="43e59931542f2de4dafe5651d4511709e31e3017">
 <meta name="naver-site-verification" content="65b80458c8d3b90078ab55e4a3c3a2c7dee6332f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#FAF7F1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="google-site-verification" content="50EAycnUsMXh9QFJPnt6HyF9vFgtOHGu0A8HO0EOp_U">
@@ -197,6 +200,7 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : dynBanner('kkumcheo
 </footer>
 <nav class="tabbar" aria-label="아래 메뉴">${TABS.map(([u, k, n]) => `<a href="${u}"${SECTION_OF(o.url) === k ? ' aria-current="page"' : ''}>${ico(k)}${n}</a>`).join('')}</nav>
 <script src="/js/app.js" defer></script>
+<script src="/js/a2hs.js" data-a2hs data-name="꿈첩" data-body="매일 아침 꾼 꿈, 검색 없이 한 번에 찾아보세요." data-after=".dj,.dj-home,.hero-sub,.doc h1" data-need="kkumcheop.journal.v1" data-key="kkumcheop.a2hs.v1" data-sw="/sw.js" defer></script>
 ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/cp-stick.js" data-sub="kkumcheop" data-above=".tabbar" defer></script>'}
 </body>
 </html>
