@@ -68,6 +68,7 @@ const ICON = {
   chev: '<path d="M9 6l6 6-6 6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
 };
 const ico = (k, size = 24, color = 'currentColor', sw = 2) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const VD_ICON = { good: 'check', bad: 'alert', mixed: 'wave' };
@@ -75,7 +76,7 @@ const verdict = (v) => `<div class="verdict ${v.luck}"><div class="vd-h"><span c
 const crumbNav = (items) => `<nav class="overline" aria-label="현재 위치">${items.map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>`;
 /* 2026-12-13 다시 오게 — 꿈 기록장(이 기기 localStorage 에만, /journal/ · 기록 버튼은 처음부터 보이게: 판정 바로 아래라 나중에 나타나면 화면이 밀린다)과 '이 꿈 꾼 오늘, 내 운세는?'(생일을 사주첩 주소의 # 뒤에 실어 보낸다 — # 뒤는 서버로 가지 않는다).
  * 둘 다 자바스크립트가 채우고 보여 준다(hidden). 글 내용은 그대로라 수정일(modOf)은 바뀌지 않는다 */
-const djBtn = (u, t, s, l) => `<div class="dj" data-u="${u}" data-t="${esc(t)}" data-s="${esc(s)}" data-l="${l || ''}"><button type="button" class="dj-btn">${ico('pen', 18, 'currentColor', 2)}<span>이 꿈 기록해 두기</span></button><a class="dj-link" href="/journal/">내 꿈 기록</a></div>`;
+const djBtn = (u, t, s, l) => `<div class="dj" data-u="${u}" data-t="${esc(t)}" data-s="${esc(s)}" data-l="${l || ''}"><button type="button" class="dj-btn">${ico('pen', 18, 'currentColor', 2)}<span>이 꿈 기록해 두기</span></button><button type="button" class="dj-share" aria-label="이 해몽 보내기">${ico('share', 18, 'currentColor', 2)}<span>보내기</span></button><a class="dj-link" href="/journal/">내 꿈 기록</a></div>`;
 const sajuBox = (h) => `<section class="sjb" hidden>
 <h2>${h || '이 꿈 꾼 오늘, 내 운세는?'}</h2>
 <p class="sjb-sub">생일만 넣으면 오늘 ${tg.kor}일이 내 사주에 어떤 날인지 사주첩에서 바로 풀어 드려요.</p>

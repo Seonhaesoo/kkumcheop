@@ -444,3 +444,8 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .a2-x { font: inherit; font-size: 13px; padding: 6px 8px; border: 0; background: none; color: #8C8273; cursor: pointer; }
 .a2-thanks { margin: 0; font-size: 14px; color: #1F6B45; }
 @media (min-width: 900px) { .a2hs { display: none; } }
+
+/* 2026-12-13 해몽 보내기(공유) — 기록 버튼 옆 */
+.dj { flex-wrap: wrap; }
+.dj-share { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--chip-line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 15px var(--sans); cursor: pointer; }
+.share-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 12px; background: #1A1612; color: #FFFFFF; font-size: 14px; line-height: 1.45; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }

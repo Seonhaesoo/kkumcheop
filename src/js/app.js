@@ -211,3 +211,47 @@
     box.hidden = false;
   });
 })();
+
+/* 2026-12-13 ① 해몽 보내기: 휴대폰 공유 창(카톡·문자 등, navigator.share). 공유 창이 없는 브라우저는 링크 복사.
+ *   보내는 주소에 ?utm_source=share 를 붙여, 받은 사람이 얼마나 들어오는지 GA4에서 본다.
+ * ② 검색어 기록: 검색창에 친 말을 GA4 'search'(search_term, hits)로, 맞는 꿈이 없으면 'search_miss'도 함께.
+ *   치는 중간 글자는 빼려고 2초 멈췄을 때·찾기를 눌렀을 때·결과를 눌렀을 때만, 한 페이지에서 같은 말은 한 번. */
+(function () {
+  'use strict';
+  function ev(n, p) { try { if (window.gtag) window.gtag('event', n, p || {}); } catch (e) { /* 무시 */ } }
+  function toast(msg) {
+    var t = document.createElement('div'); t.className = 'share-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.dj-share'), function (b) {
+    b.addEventListener('click', function () {
+      var box = b.closest('.dj'), t = box.getAttribute('data-t') || document.title;
+      var url = location.origin + box.getAttribute('data-u') + '?utm_source=share&utm_medium=web';
+      var d = document.querySelector('meta[name="description"]'), text = t + ' — ' + ((d && d.content) || '').slice(0, 70);
+      if (navigator.share) {
+        navigator.share({ title: t + ' | 꿈첩', text: text, url: url }).then(function () { ev('share', { method: 'sheet', content_type: 'dream', item_id: box.getAttribute('data-u') }); }).catch(function () { /* 닫음 */ });
+        return;
+      }
+      var done = function () { toast('링크를 복사했어요. 카톡이나 문자에 붙여 넣어 보내세요.'); ev('share', { method: 'copy', content_type: 'dream', item_id: box.getAttribute('data-u') }); };
+      var ask = function () { window.prompt('이 링크를 복사해 보내세요', url); ev('share', { method: 'prompt', content_type: 'dream', item_id: box.getAttribute('data-u') }); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text + '\n' + url).then(done, ask);
+      else ask();
+    });
+  });
+  var sent = {};
+  Array.prototype.forEach.call(document.querySelectorAll('form.search'), function (form) {
+    var input = form.querySelector('input'), box = form.querySelector('.res'), timer = null;
+    if (!input || !box) return;
+    function log(how) {
+      var q = String(input.value || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (!q || sent[q]) return;
+      sent[q] = 1;
+      var hits = box.querySelectorAll('a').length;
+      ev('search', { search_term: q, hits: hits, how: how });
+      if (!hits) ev('search_miss', { search_term: q });
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { log('pause'); }, 2000); });
+    form.addEventListener('submit', function () { clearTimeout(timer); log('submit'); });
+    box.addEventListener('click', function (e) { if (e.target.closest('a')) { clearTimeout(timer); log('pick'); } });
+  });
+})();
