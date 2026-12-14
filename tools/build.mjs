@@ -186,7 +186,7 @@ ${ld}
 <main>
 ${o.home ? o.body : `<div class="doc">
 ${o.body}
-${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : dynBanner('kkumcheop')}
+${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : `<div data-nshop="${o.nshop || ''}" hidden></div>` + dynBanner('kkumcheop')}
 <div class="again"><b>다른 꿈도 꾸셨나요?</b>${SEARCH('big')}</div>
 </div>`}
 </main>
@@ -202,7 +202,7 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : dynBanner('kkumcheo
 <nav class="tabbar" aria-label="아래 메뉴">${TABS.map(([u, k, n]) => `<a href="${u}"${SECTION_OF(o.url) === k ? ' aria-current="page"' : ''}>${ico(k)}${n}</a>`).join('')}</nav>
 <script src="/js/app.js" defer></script>
 <script src="/js/a2hs.js" data-a2hs data-name="꿈첩" data-body="매일 아침 꾼 꿈, 검색 없이 한 번에 찾아보세요." data-after=".dj,.dj-home,.hero-sub,.doc h1" data-need="kkumcheop.journal.v1" data-key="kkumcheop.a2hs.v1" data-sw="/sw.js" defer></script>
-${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/cp-stick.js" data-sub="kkumcheop" data-above=".tabbar" defer></script>'}
+${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/cp-stick.js" data-sub="kkumcheop" data-above=".tabbar" defer></script><script src="https://sajucheop.com/js/nshop.js" defer></script>'}
 </body>
 </html>
 `;
@@ -426,7 +426,7 @@ ${list.map((s) => `<h2><a href="${sUrl(s)}">${esc(s.name)} 태몽</a></h2><p>${f
 <p class="callout">태몽으로 아들·딸을 가리는 것은 속설이며 과학적 근거는 없습니다. 출산예정일과 임신 주수는 <a href="https://bodyzip.com/due-date/">바디집</a>에서 계산할 수 있고, 아이가 태어나면 <a href="${SAENGIL}/">생일첩</a>에서 생년월일로 띠·별자리·일주를, <a href="${SAJU}/">사주첩</a>에서 사주를 볼 수 있습니다.</p>
 ${coupangBox()}
 `;
-  write(url, shell({ url, title: `태몽 해몽 — 뱀·돼지·용·물고기 등 태몽 ${list.length}가지의 뜻`, desc: `태몽으로 보는 꿈 ${list.length}가지. ${list.slice(0, 8).map((s) => s.name).join('·')} 태몽의 전통적 의미.`, body, jsonld: crumbs([{ name: '꿈첩', url: '/' }, { name: '태몽', url }]) }));
+  write(url, shell({ url, nshop: '태교', title: `태몽 해몽 — 뱀·돼지·용·물고기 등 태몽 ${list.length}가지의 뜻`, desc: `태몽으로 보는 꿈 ${list.length}가지. ${list.slice(0, 8).map((s) => s.name).join('·')} 태몽의 전통적 의미.`, body, jsonld: crumbs([{ name: '꿈첩', url: '/' }, { name: '태몽', url }]) }));
 }
 
 function homePage() {
