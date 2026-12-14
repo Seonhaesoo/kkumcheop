@@ -194,14 +194,32 @@
       var a = load();
       emptyEl.hidden = a.length > 0; sumEl.hidden = !a.length;
       if (!a.length) { listEl.innerHTML = ''; return; }
-      var ym = TODAY.slice(0, 7), mon = a.filter(function (x) { return x.d.slice(0, 7) === ym; });
-      var c = { good: 0, bad: 0, mixed: 0 }; mon.forEach(function (x) { if (c[x.l] != null) c[x.l]++; });
+      /* 2026-12-14 이달의 꿈 리포트 — 길몽·흉몽 비율 막대, 많이 꾼 꿈 3개, 지난달과 비교, 한 줄 풀이 */
+      var ym = TODAY.slice(0, 7), pd = new Date(+ym.slice(0, 4), +ym.slice(5) - 2, 1), pym = pd.getFullYear() + '-' + pad(pd.getMonth() + 1);
+      var mon = a.filter(function (x) { return x.d.slice(0, 7) === ym; }), prev = a.filter(function (x) { return x.d.slice(0, 7) === pym; });
+      var showM = mon.length ? mon : prev, showYm = mon.length ? ym : pym;
+      var c = { good: 0, bad: 0, mixed: 0, none: 0 }; showM.forEach(function (x) { c[c[x.l] != null ? x.l : 'none']++; });
       var bySym = {}; a.forEach(function (x) { bySym[x.s] = (bySym[x.s] || 0) + 1; });
       var top = Object.keys(bySym).sort(function (x, y) { return bySym[y] - bySym[x]; })[0];
+      var mSym = {}, mUrl = {}; showM.forEach(function (x) { mSym[x.s] = (mSym[x.s] || 0) + 1; if (!mUrl[x.s]) mUrl[x.s] = x.u.split('/').slice(0, 3).join('/') + '/'; });
+      var top3 = Object.keys(mSym).sort(function (x, y) { return mSym[y] - mSym[x]; }).slice(0, 3);
       var days = {}; a.forEach(function (x) { days[x.d] = 1; });
-      sumEl.innerHTML = '<div class="dj-stat"><b>' + a.length + '</b><span>기록한 꿈</span></div><div class="dj-stat"><b>' + Object.keys(days).length + '</b><span>기록한 날</span></div>' +
-        '<p class="dj-month"><b>' + (+ym.slice(5)) + '월</b> 길몽 ' + c.good + '번 · 흉몽 ' + c.bad + '번 · 반반 ' + c.mixed + '번</p>' +
+      var mdays = {}; showM.forEach(function (x) { mdays[x.d] = 1; });
+      var n = showM.length, judged = c.good + c.bad + c.mixed;
+      var pct = function (k) { return judged ? Math.round(c[k] / judged * 100) : 0; };
+      var line = !judged ? '' : c.good / judged >= 0.6 ? '좋은 꿈이 많은 달이에요. 미뤄 둔 일을 시작해 보기 좋은 흐름으로 읽어요.'
+        : c.bad / judged >= 0.5 ? '조심하라는 꿈이 많았어요. 흉몽은 대개 쌓인 불안을 털어 내는 꿈이라, 잠깐 쉬어 가라는 신호로 읽어요.'
+        : '길몽과 흉몽이 고루 섞인 달이에요. 마음속 일들이 하나씩 정리되는 중이라는 뜻으로 읽어요.';
+      var cmp = mon.length && prev.length ? ' · 지난달 ' + prev.length + '개' : '';
+      var rpt = '<div class="dj-rpt"><p class="dj-rpt-h"><b>' + (+showYm.slice(5)) + '월 꿈 리포트</b>' + (mon.length ? '' : '<small>이번 달 기록이 아직 없어 지난달을 보여 드려요</small>') + '</p>' +
+        '<div class="dj-rpt-n"><span><b>' + n + '</b>개 기록</span><span><b>' + Object.keys(mdays).length + '</b>일</span><span class="dj-rpt-all">전체 ' + a.length + '개 · ' + Object.keys(days).length + '일' + cmp + '</span></div>' +
+        (judged ? '<div class="dj-bar" role="img" aria-label="길몽 ' + pct('good') + '%, 반반 ' + pct('mixed') + '%, 흉몽 ' + pct('bad') + '%"><i class="g" style="width:' + pct('good') + '%"></i><i class="m" style="width:' + pct('mixed') + '%"></i><i class="b" style="width:' + pct('bad') + '%"></i></div>' +
+          '<p class="dj-legend"><span class="g">길몽 ' + c.good + '</span><span class="m">반반 ' + c.mixed + '</span><span class="b">흉몽 ' + c.bad + '</span></p>' : '') +
+        (top3.length ? '<p class="dj-top3"><b>많이 꾼 꿈</b>' + top3.map(function (k, i) { return '<a href="' + esc(mUrl[k]) + '">' + (i + 1) + '. ' + esc(k) + ' <small>' + mSym[k] + '번</small></a>'; }).join('') + '</p>' : '') +
+        (line ? '<p class="dj-rpt-line">' + line + '</p>' : '') + '</div>';
+      sumEl.innerHTML = rpt +
         (bySym[top] >= 2 ? '<p class="dj-rep">' + esc(top) + ' 꿈을 ' + bySym[top] + '번 꿨어요. 같은 꿈이 반복되면 마음이 아직 붙들고 있는 일이 있다는 신호로 읽어요.</p>' : '');
+      if (!render.seen) { render.seen = 1; ev('dream_report_view', { n: n, month: mon.length ? 'cur' : 'prev' }); }
       var html = '', cur = '';
       a.forEach(function (x, i) {
         if (x.d !== cur) { if (cur) html += '</ul>'; cur = x.d; html += '<h2 class="dj-day">' + dlabel(x.d) + '</h2><ul class="dj-ul">'; }

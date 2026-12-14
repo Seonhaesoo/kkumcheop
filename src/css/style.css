@@ -458,3 +458,22 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 /* 또 꾼 꿈 알림 */
 .dj-again { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #EEF0FA; color: #2E3560; font-size: 14px; line-height: 1.5; }
 .dj-again a { color: inherit; font-weight: 700; }
+
+/* 2026-12-14 이달의 꿈 리포트 (/journal/) */
+.dj-rpt { padding: 16px; border: 1px solid var(--line, #E7E1D6); border-radius: 16px; background: #fff; margin: 0 0 12px; }
+.dj-rpt-h { margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 17px; }
+.dj-rpt-h small { font-size: 12px; color: #8C8173; }
+.dj-rpt-n { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 14px; color: #5E554B; margin-bottom: 12px; }
+.dj-rpt-n b { font-size: 24px; color: #B23A2E; margin-right: 2px; }
+.dj-rpt-all { font-size: 12.5px; color: #8C8173; }
+.dj-bar { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #F1ECE3; }
+.dj-bar i.g { background: #2F8F5B; } .dj-bar i.m { background: #D9A441; } .dj-bar i.b { background: #C2453A; }
+.dj-legend { display: flex; gap: 12px; margin: 6px 0 12px; font-size: 12.5px; color: #5E554B; }
+.dj-legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+.dj-legend .g::before { background: #2F8F5B; } .dj-legend .m::before { background: #D9A441; } .dj-legend .b::before { background: #C2453A; }
+.dj-top3 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; font-size: 13.5px; }
+.dj-top3 b { margin-right: 2px; }
+.dj-top3 a { padding: 5px 10px; border-radius: 99px; background: #F6F1E8; color: #3A332B; text-decoration: none; }
+.dj-top3 a small { color: #8C8173; }
+.dj-rpt-line { margin: 0; font-size: 14px; line-height: 1.6; color: #3A332B; word-break: keep-all; }
+.dj-sum { display: block; }
