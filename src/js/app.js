@@ -21,7 +21,54 @@
       if (score) hits.push({ it: it, s: score + (it.l ? 0 : 0.5) });
     }
     hits.sort(function (a, b) { return b.s - a.s; });
+    if (hits.length < 3) {   /* 문장으로 친 검색 — 낱말로 나눠 다시 찾는다 */
+      var seen = {}; hits.forEach(function (h) { seen[h.it.u] = 1; });
+      wordHits(qs).forEach(function (h) { if (!seen[h.it.u]) hits.push(h); });
+    }
     return hits.slice(0, 12);
+  }
+  /* 2026-12-14 낱말 검색 — '하얗고 긴 벌레가 몸속으로', '남친과 싸우는', '육회'처럼 문장·다른 말로 친 것.
+   * 띄어쓰기로 나누고 끝의 조사·어미를 떼고(꿈·과·가·는·으로…), 비슷한 말(남친→남자친구, 육회→고기, 하얗→흰)을 더해
+   * 제목에 들어 있으면 2점, 찾는 말(k)에 있으면 1점. 앞 두 글자만 맞으면 반만. 여러 낱말이 맞을수록 위로 */
+  var SYN = { '남친': '남자친구', '남자친': '남자친구', '여친': '여자친구', '여자친': '여자친구', '자기': '애인', '육회': '고기', '삼겹살': '고기', '소고기': '고기', '돼지고기': '고기', '스테이크': '고기',
+    '하얗': '흰', '하얀': '흰', '새하얀': '흰', '하얀색': '흰', '흰색': '흰', '파랑': '파란', '파란색': '파란', '빨강': '빨간', '빨간색': '빨간', '까만': '검은', '검정': '검은', '검은색': '검은', '노란색': '누런',
+    '묘': '무덤', '산소': '무덤', '시신': '시체', '송장': '시체', '애기': '아기', '아가': '아기', '신랑': '남편', '와이프': '아내', '마누라': '아내', '치아': '이빨', '이가': '이빨', '지폐': '돈', '돈다발': '돈', '현금': '돈',
+    '구렁이': '뱀', '바퀴벌레': '벌레', '구더기': '벌레', '거미': '벌레', '지네': '벌레', '강아지': '개', '고양': '고양이', '몸속': '몸', '몸안': '몸', '똥꿈': '똥', '대변': '똥', '소변': '오줌', '쉬': '오줌', '엄마': '부모', '아빠': '부모', '어머니': '부모', '아버지': '부모' };
+  var TAIL = ['으로부터', '에게서', '한테서', '당하는', '당했다', '이랑', '에서', '에게', '한테', '으로', '하고', '처럼', '까지', '부터', '하는', '되는', '했던', '하던', '했다', '한다', '하다', '했는데', '는데', '었다', '았다',
+    '것', '꿈', '은', '는', '이', '가', '을', '를', '과', '와', '랑', '의', '도', '만', '로', '에', '고', '던', '게', '한', '된'];
+  function strip(w) {
+    for (var n = 0; n < 3; n++) {
+      var cut = false;
+      for (var i = 0; i < TAIL.length; i++) { var t = TAIL[i]; if (w.length - t.length >= 1 && w.slice(-t.length) === t) { w = w.slice(0, -t.length); cut = true; break; } }
+      if (!cut) break;
+    }
+    return w;
+  }
+  var STOP = { '보이는': 1, '보이': 1, '나오는': 1, '나오': 1, '있는': 1, '하는': 1, '같은': 1, '그리고': 1, '어떤': 1, '내가': 1, '나를': 1, '우리': 1, '곳에': 1, '곳': 1, '것': 1, '꿈': 1, '해몽': 1, '뜻': 1 };
+  var NAMES = null;   /* 한 글자 상징(곰·뱀·개·똥·피·돈…)은 한 글자라도 찾는다 */
+  function wordHits(qs) {
+    if (!NAMES) { NAMES = {}; index.forEach(function (it) { if (!it.l) NAMES[norm(it.t)] = 1; }); }
+    var words = String(qs || '').toLowerCase().split(/[\s,.!?~·]+/).filter(function (w) { var st = strip(w.replace(/꿈$/, '')); return !STOP[w] && !STOP[st] && (st.length >= 2 || SYN[st] || NAMES[st]); });
+    if (!words.length) return [];
+    var forms = words.map(function (w) {
+      var raw = w.replace(/꿈$/, ''), st = strip(raw), f = [[raw, 1]];
+      if (st.length >= 2 || NAMES[st]) f.push([st, 1]);
+      [raw, st].forEach(function (x) { if (SYN[x]) f.push([SYN[x], 1]); });
+      if (st.length >= 3) f.push([st.slice(0, 2), 0.5]);
+      return f;
+    });
+    var out = [];
+    for (var i = 0; i < index.length; i++) {
+      var it = index[i], t = norm(it.t), k = norm(it.k), sc = 0, n = 0;
+      for (var j = 0; j < forms.length; j++) {
+        var best = 0;
+        for (var q = 0; q < forms[j].length; q++) { var w = forms[j][q][0], fw = forms[j][q][1]; var v = t.indexOf(w) === 0 ? 2.6 * fw : t.indexOf(w) >= 0 ? 2 * fw : k.indexOf(w) >= 0 ? fw : 0; if (v > best) best = v; }
+        if (best) { sc += best; n++; }
+      }
+      if (sc >= 2 || (sc && words.length === 1)) out.push({ it: it, s: sc + n * 0.5 + (it.l ? 0 : 0.3) });
+    }
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, 12);
   }
   Array.prototype.forEach.call(forms, function (form) {
     var input = form.querySelector('input'), box = form.querySelector('.res'), timer = null;
