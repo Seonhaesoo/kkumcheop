@@ -12,7 +12,10 @@
     return loading;
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* 2026-12-16 오타 손질 — 'ㅁ모르는', '과속ㅇ'의 낱자모를 지우고, '닭꿍·쫓아낸끔·오소리 뀸'의 끝을 꿈으로 */
+  function fixq(s) { return String(s || '').replace(/[ㄱ-ㅎㅏ-ㅣ]/g, '').replace(/(꿍|끔|뀸)(?=[\s,.!?~]|$)/g, '꿈'); }
   function find(qs) {
+    qs = fixq(qs);
     var nq = norm(qs), hits = [];
     if (!nq) return hits;
     for (var i = 0; i < index.length; i++) {
@@ -33,7 +36,9 @@
   var SYN = { '남친': '남자친구', '남자친': '남자친구', '여친': '여자친구', '여자친': '여자친구', '자기': '애인', '육회': '고기', '삼겹살': '고기', '소고기': '고기', '돼지고기': '고기', '스테이크': '고기',
     '하얗': '흰', '하얀': '흰', '새하얀': '흰', '하얀색': '흰', '흰색': '흰', '파랑': '파란', '파란색': '파란', '빨강': '빨간', '빨간색': '빨간', '까만': '검은', '검정': '검은', '검은색': '검은', '노란색': '누런',
     '묘': '무덤', '산소': '무덤', '시신': '시체', '송장': '시체', '애기': '아기', '아가': '아기', '신랑': '남편', '와이프': '아내', '마누라': '아내', '치아': '이빨', '이가': '이빨', '지폐': '돈', '돈다발': '돈', '현금': '돈',
-    '구렁이': '뱀', '바퀴벌레': '벌레', '구더기': '벌레', '거미': '벌레', '지네': '벌레', '강아지': '개', '고양': '고양이', '몸속': '몸', '몸안': '몸', '똥꿈': '똥', '대변': '똥', '소변': '오줌', '쉬': '오줌', '엄마': '부모', '아빠': '부모', '어머니': '부모', '아버지': '부모' };
+    '구렁이': '뱀', '바퀴벌레': '벌레', '구더기': '벌레', '거미': '벌레', '지네': '벌레', '강아지': '개', '고양': '고양이', '몸속': '몸', '몸안': '몸', '똥꿈': '똥', '대변': '똥', '소변': '오줌', '쉬': '오줌', '엄마': '부모', '아빠': '부모', '어머니': '부모', '아버지': '부모',
+    '과속': '자동차', '운전': '자동차', '차사고': '교통사고', '침실': '침대', '이불': '침대',
+    '낯선': '모르는', '낮선': '모르는', '여자분': '여자', '남자분': '남자', '흰옷': '흰', '핪격': '합격' };
   var TAIL = ['으로부터', '에게서', '한테서', '당하는', '당했다', '이랑', '에서', '에게', '한테', '으로', '하고', '처럼', '까지', '부터', '하는', '되는', '했던', '하던', '했다', '한다', '하다', '했는데', '는데', '었다', '았다',
     '것', '꿈', '은', '는', '이', '가', '을', '를', '과', '와', '랑', '의', '도', '만', '로', '에', '고', '던', '게', '한', '된'];
   function strip(w) {
@@ -46,9 +51,26 @@
   }
   var STOP = { '보이는': 1, '보이': 1, '나오는': 1, '나오': 1, '있는': 1, '하는': 1, '같은': 1, '그리고': 1, '어떤': 1, '내가': 1, '나를': 1, '우리': 1, '곳에': 1, '곳': 1, '것': 1, '꿈': 1, '해몽': 1, '뜻': 1 };
   var NAMES = null;   /* 한 글자 상징(곰·뱀·개·똥·피·돈…)은 한 글자라도 찾는다 */
+  var VOCAB = null;   /* 띄어 쓰지 않은 말('문어무침', '집안의할아버지가…') 안에서 찾을 상징 이름 토막 + 비슷한 말 */
   function wordHits(qs) {
-    if (!NAMES) { NAMES = {}; index.forEach(function (it) { if (!it.l) NAMES[norm(it.t)] = 1; }); }
+    if (!NAMES) {
+      NAMES = {}; var vs = {};
+      index.forEach(function (it) {
+        if (it.l) return;
+        NAMES[norm(it.t)] = 1;
+        String(it.t).split(/[·\s,]+/).forEach(function (x) { x = x.replace(/꿈$/, ''); if (x.length >= 2 && strip(x) === x && !STOP[x]) vs[x] = 1; });
+      });
+      Object.keys(SYN).forEach(function (x) { if (x.length >= 2) vs[x] = 1; });
+      VOCAB = Object.keys(vs).sort(function (a, b) { return b.length - a.length; });
+    }
     var words = String(qs || '').toLowerCase().split(/[\s,.!?~·]+/).filter(function (w) { var st = strip(w.replace(/꿈$/, '')); return !STOP[w] && !STOP[st] && (st.length >= 2 || SYN[st] || NAMES[st]); });
+    words.slice().forEach(function (w) {   /* 4글자 넘게 붙여 쓴 말은 안에 든 상징 이름을 따로 낱말로 */
+      var st = strip(w.replace(/꿈$/, ''));
+      if (st.length < 4) return;
+      var got = [];
+      VOCAB.forEach(function (v) { if (v !== st && st.indexOf(v) >= 0 && !got.some(function (g) { return g.indexOf(v) >= 0; })) got.push(v); });
+      got.forEach(function (v) { if (words.indexOf(v) < 0) words.push(v); });
+    });
     if (!words.length) return [];
     var forms = words.map(function (w) {
       var raw = w.replace(/꿈$/, ''), st = strip(raw), f = [[raw, 1]];
