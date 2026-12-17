@@ -87,4 +87,4 @@
 
 ## Optional
 - [전체 사이트맵](https://dream.sajucheop.com/sitemap-all.xml) · [RSS](https://dream.sajucheop.com/rss.xml)
-- 자매 사이트: [사주첩](https://sajucheop.com/) 사주 계산기·만세력 ([llms.txt](https://sajucheop.com/llms.txt)) · [생일첩](http://saengil.sajucheop.com/) 날짜별 생일·띠·음력 · [타로첩](https://tarot.sajucheop.com/)
+- 자매 사이트: [사주첩](https://sajucheop.com/) 사주 계산기·만세력 ([llms.txt](https://sajucheop.com/llms.txt)) · [생일첩](https://saengil.sajucheop.com/) 날짜별 생일·띠·음력 · [타로첩](https://tarot.sajucheop.com/)
