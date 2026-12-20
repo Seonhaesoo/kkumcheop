@@ -26,6 +26,7 @@ import misc19 from './misc-19.mjs';
 import misc20 from './misc-20.mjs';
 import misc21 from './misc-21.mjs';
 import misc22 from './misc-22.mjs';
+import misc23 from './misc-23.mjs';
 import { EXTRA_VARIANTS } from './extra-1212.mjs';
 import { EXTRA_VARIANTS_B } from './extra-1212b.mjs';
 
@@ -44,6 +45,6 @@ export const CATS = [
   { slug: 'disaster', name: '사고·재난', desc: '교통사고·화재·지진·전쟁 꿈. 큰 변화와 정리의 신호로 읽는 꿈입니다.' }
 ];
 
-export const DREAMS = [...animals, ...bodyMoney, ...spiritLovePerson, ...actionNature, ...objectEtc, ...peoplePlaces, ...emotionMisc, ...misc8, ...animals2, ...bodyObject2, ...action2, ...naturePlace2, ...animalsPlaces3, ...objectBody3, ...misc15, ...misc16, ...misc17, ...misc18, ...misc19, ...misc20, ...misc21, ...misc22];
+export const DREAMS = [...animals, ...bodyMoney, ...spiritLovePerson, ...actionNature, ...objectEtc, ...peoplePlaces, ...emotionMisc, ...misc8, ...animals2, ...bodyObject2, ...action2, ...naturePlace2, ...animalsPlaces3, ...objectBody3, ...misc15, ...misc16, ...misc17, ...misc18, ...misc19, ...misc20, ...misc21, ...misc22, ...misc23];
 /* 2026-12-12 상황 보강 3차(extra-1212.mjs) — 기존 상징 뒤에 상황을 붙인다 */
 for (const s of DREAMS) for (const X of [EXTRA_VARIANTS, EXTRA_VARIANTS_B]) if (X[s.slug]) s.variants.push(...X[s.slug]);

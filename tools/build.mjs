@@ -306,6 +306,9 @@ function variantPage(s, v, i) {
   const sib = s.variants.filter((x) => x !== v).map((x) => vRow(s, x)).join('\n');
   const pv = s.variants[i - 1], nx = s.variants[i + 1];
   const dp = DEEP[`${s.slug}/${v.slug}`], sd = SITDEEP[`${s.slug}/${v.slug}`], sim = similar(s, v);
+  /* 2026-12-20 같은 상징의 다른 장면을 뜻 바로 아래 카드로 — 방문자 대부분이 한 쪽만 보고 나가는데(세션당 1.4쪽),
+   * 전엔 바로 아래 '비슷한 꿈'이 다른 상징(집꿈 → 교통사고)이라 덜 맞았다. 다른 상징 카드는 아래 목록 뒤로 */
+  const near = s.variants.filter((x) => x !== v && x.luck === v.luck).concat(s.variants.filter((x) => x !== v && x.luck !== v.luck)).slice(0, 6).map((x) => [s, x]);
   /* 앞선 보강(DEEP)이 있으면 그 장면·질문 뒤에 2차 보강(SITDEEP)을 이어 붙인다 */
   const scenes = [...((dp && dp.scenes) || []), ...((sd && sd.scenes) || [])];
   const faqs = [...((dp && dp.faq) || []), ...((sd && sd.faq) || [])];
@@ -327,13 +330,13 @@ ${paras(v.body)}
 <div class="advice"><b>이렇게 해 보세요</b><p>${esc(v.advice)}</p></div>
 </div>
 </section>
-${sajuBox()}
-${sim.length ? `
+${near.length ? `
 <section>
-<h2>비슷한 꿈</h2>
-${simCards(sim)}
+<h2>${esc(q(s))}, 다른 장면</h2>
+${simCards(near)}
 </section>
 ` : ''}
+${sajuBox()}
 ${dynBanner('kkumcheop')}
 ${dp && dp.when ? `
 <section>
@@ -359,6 +362,12 @@ ${sib}
 </ul>
 <a class="more-btn" href="${sUrl(s)}">${esc(q(s))} ${s.variants.length}가지 한 번에 보기${s.taemong ? ' · 태몽 풀이' : ''}</a>
 </section>
+${sim.length ? `
+<section>
+<h2>비슷한 꿈</h2>
+${simCards(sim)}
+</section>
+` : ''}
 
 <section>
 <h2>함께 보는 꿈</h2>
