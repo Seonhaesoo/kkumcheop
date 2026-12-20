@@ -79,12 +79,12 @@ const crumbNav = (items) => `<nav class="overline" aria-label="현재 위치">${
 const djBtn = (u, t, s, l) => `<div class="dj" data-u="${u}" data-t="${esc(t)}" data-s="${esc(s)}" data-l="${l || ''}"><button type="button" class="dj-btn">${ico('pen', 18, 'currentColor', 2)}<span>이 꿈 기록해 두기</span></button><button type="button" class="dj-share" aria-label="이 해몽 보내기">${ico('share', 18, 'currentColor', 2)}<span>보내기</span></button><a class="dj-link" href="/journal/">내 꿈 기록</a></div>`;
 const sajuBox = (h) => `<section class="sjb" hidden>
 <h2>${h || '이 꿈 꾼 오늘, 내 운세는?'}</h2>
-<p class="sjb-sub">생일만 넣으면 오늘 ${tg.kor}일이 내 사주에 어떤 날인지 사주첩에서 바로 풀어 드려요.</p>
+<p class="sjb-sub">생일만 넣으면 오늘 ${tg.kor}일이 내 사주에 어떤 날인지 사주첩에서 바로 풀어 드려요. 타고난 사주 풀이도 함께 볼 수 있어요.</p>
 <form class="sjb-f" novalidate>
 <div class="sjb-seg" role="radiogroup" aria-label="달력"><label><input type="radio" name="c" value="s" checked><span>양력</span></label><label><input type="radio" name="c" value="l"><span>음력</span></label></div>
 <div class="sjb-row sjb-date"><select name="y" aria-label="태어난 해"></select><select name="m" aria-label="태어난 달"></select><select name="d" aria-label="태어난 날"></select></div>
 <div class="sjb-row sjb-two"><div class="sjb-seg" role="radiogroup" aria-label="성별"><label><input type="radio" name="g" value="F" checked><span>여성</span></label><label><input type="radio" name="g" value="M"><span>남성</span></label></div><select name="t" aria-label="태어난 시간"></select></div>
-<button type="submit" class="sjb-btn">내 오늘 운세 보기</button>
+<div class="sjb-btns"><button type="submit" class="sjb-btn" data-go="today">오늘 운세 보기</button><button type="submit" class="sjb-btn sjb-btn2" data-go="result">내 사주 풀이 보기</button></div>
 </form>
 <p class="sjb-note">생일은 이 기기와 사주첩 화면에서만 쓰여요. 서버로 보내지 않아요.</p>
 </section>`;

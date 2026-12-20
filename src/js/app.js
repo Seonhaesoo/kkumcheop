@@ -293,18 +293,21 @@
     opts(f.elements.t, TIMES, b.t || '');
     if (b.c === 'l') f.querySelector('[name=c][value=l]').checked = true;
     if (b.g === 'M') f.querySelector('[name=g][value=M]').checked = true;
-    var btn = f.querySelector('.sjb-btn');
+    /* 2026-12-20 버튼 둘 — 오늘 운세(#go=today) · 사주 풀이(#go=result, 사주첩 결과 화면으로 바로) */
+    var goTo = 'today', btn = f.querySelector('.sjb-btn');
+    Array.prototype.forEach.call(f.querySelectorAll('.sjb-btn'), function (x) { x.addEventListener('click', function () { goTo = x.getAttribute('data-go') || 'today'; btn = x; }); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
+      var label = btn.textContent;
       var y = +f.elements.y.value, m = +f.elements.m.value, d = +f.elements.d.value, t = f.elements.t.value;
       var c = f.querySelector('[name=c]:checked').value, g = f.querySelector('[name=g]:checked').value;
-      if (c === 's') { var dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) { btn.textContent = m + '월에는 ' + d + '일이 없어요'; setTimeout(function () { btn.textContent = '내 오늘 운세 보기'; }, 1800); return; } }
-      else if (d > 30) { btn.textContent = '음력은 30일까지예요'; setTimeout(function () { btn.textContent = '내 오늘 운세 보기'; }, 1800); return; }
+      if (c === 's') { var dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) { btn.textContent = m + '월에는 ' + d + '일이 없어요'; setTimeout(function () { btn.textContent = label; }, 1800); return; } }
+      else if (d > 30) { btn.textContent = '음력은 30일까지예요'; setTimeout(function () { btn.textContent = label; }, 1800); return; }
       try { localStorage.setItem(BKEY, JSON.stringify({ y: y, m: m, d: d, t: t, c: c, g: g })); } catch (err) { /* 무시 */ }
-      var url = 'https://sajucheop.com/#go=today&b=' + y + pad(m) + pad(d) + '&c=' + c + '&g=' + g + (t ? '&t=' + t : '') + '&from=dream';
+      var url = 'https://sajucheop.com/#go=' + goTo + '&b=' + y + pad(m) + pad(d) + '&c=' + c + '&g=' + g + (t ? '&t=' + t : '') + '&from=dream';
       var went = false, go = function () { if (!went) { went = true; location.href = url; } };
       btn.disabled = true; btn.textContent = '사주첩으로 가는 중…';
-      try { if (window.gtag) { window.gtag('event', 'saju_bridge', { page: location.pathname, event_callback: go }); setTimeout(go, 700); } else go(); } catch (err) { go(); }
+      try { if (window.gtag) { window.gtag('event', 'saju_bridge', { page: location.pathname, go: goTo, event_callback: go }); setTimeout(go, 700); } else go(); } catch (err) { go(); }
     });
     box.hidden = false;
   });

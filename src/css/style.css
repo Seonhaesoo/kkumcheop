@@ -397,6 +397,8 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .sjb-seg input:checked + span { background: #F6F1E8; color: #1A1612; }
 .sjb-seg input:focus-visible + span { outline: 2px solid #E0B04A; }
 .sjb-btn { min-height: 52px; border: 0; border-radius: 14px; background: #E0B04A; color: #1A1612; font: 700 17px var(--sans); cursor: pointer; }
+.sjb-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sjb-btn2 { background: #F6F1E8; }
 .sjb .sjb-note { margin: 10px 0 0; font-size: 13px; color: #A99D8B; text-align: center; }
 
 /* 2026-12-13 시안 C — 상징 페이지 밤하늘 그림 + 그림 카드 가로 넘김 */
