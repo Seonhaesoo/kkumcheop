@@ -548,7 +548,7 @@ ${pick(['teeth/fall', 'chased/stranger', 'falling/height'])}
 <h2>일본에서는 후지산, 매, 가지</h2>
 <p>일본은 새해 첫 꿈을 <b>하쓰유메</b>라고 불러요. 1월 2일 밤이나 1일 밤에 꾼 꿈을 말하고, 첫째는 후지산, 둘째는 매, 셋째는 가지가 나오면 좋다고 해요. 가지는 일본말 소리가 ‘이루다’와 같아서 들어갔다는 이야기가 있어요. <span class="note"><a href="https://www.nippon.com/en/nipponblog/m00061/" target="_blank" rel="noopener">nippon.com 글(영어)</a></span></p>
 </section>
-<p class="callout">잊기 전에 <a href="/journal/">꿈 일기</a>에 적어 두면 연말에 다시 볼 수 있어요. 한 해 흐름이 궁금하면 <a href="${SAJU}/tojeong/">2027년 토정비결</a>도 무료로 볼 수 있어요.</p>
+<p class="callout">잊기 전에 <a href="/journal/">꿈 일기</a>에 적어 두면 연말에 다시 볼 수 있어요. 한 해 흐름이 궁금하면 <a href="${SAJU}/tojeong/">2027년 토정비결</a>이나 <a href="https://tarot.sajucheop.com/new-year/">신년 타로</a>도 무료로 볼 수 있어요.</p>
 `;
   write(url, shell({ url, title, desc, body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: '새해 첫 꿈', url }]), { ...article(title, desc, url), datePublished: '2026-12-26' }] }));
 }
