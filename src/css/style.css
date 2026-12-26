@@ -543,3 +543,26 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 @media (min-width: 768px) { .mx-sc { flex-wrap: wrap; overflow: visible; } }
 /* 검색 — 딱 맞는 말이 없을 때 목록 위 한 줄 (2026-12-26) */
 .res .res-ask { margin: 0; padding: 12px 16px 8px; font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--ink); text-align: left; }
+/* 모음 세 장 — 분류로 묶은 목록 (2026-12-26) */
+.kj { margin: 14px 0 4px; }
+.kj a { height: 44px; }
+.kg, #taemong { scroll-margin-top: 76px; }
+.kg h2 small { margin-left: 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.kr { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.kr .kh { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.kr .hot-ic, .tl .hot-ic { flex: none; width: 40px; height: 40px; }
+.kr ul, .tl, .tae-ck { list-style: none; margin: 0 !important; padding: 0; }
+.kr li { margin: 0 !important; padding: 10px 14px; border-top: 1px solid var(--line-soft); }
+.kr li a { display: inline-block; padding: 4px 0; font-size: 16px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.kr li p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.tl { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.tl li { margin: 0 !important; border-top: 1px solid var(--line-soft); }
+.tl li:first-child { border-top: 0; }
+.tl a { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; color: var(--ink); text-decoration: none; }
+.tl b { display: block; font-size: 16px; }
+.tl small { display: block; margin-top: 2px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.kr a:hover, .tl a:hover b { color: var(--seal); }
+.tae-ck { display: grid; gap: 8px; }
+.tae-ck li { margin: 0 !important; padding: 10px 14px 10px 40px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; position: relative; }
+.tae-ck li::before { content: '✓'; position: absolute; left: 15px; color: var(--seal); font-weight: 700; }
+.tae-ck + p { margin-top: 14px; }

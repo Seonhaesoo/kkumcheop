@@ -222,6 +222,7 @@ const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries
 const modOf = (u) => {
   if (u === '/first-dream/' || u === '/mix/' || NEW_1226.has(u)) return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, '');
+  if (/^\/(taemong|gilmong|hyungmong)\/$/.test(u)) return '2026-12-26';   /* 그림 버튼·분류 묶음으로 다시 짬 */
   return (SYMDEEP[k] && SYMDEEP[k].date) || (SITDEEP[k] && SITDEEP[k].date) || (DEEP_URLS.has(u) ? DEEP_DATE : CONTENT_DATE);
 };
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: SITE + it.url })) });
@@ -283,7 +284,7 @@ ${s.psych ? `<h3>심리적으로 읽으면</h3>${paras(s.psych)}` : ''}
 <p class="callout">${esc(s.luckNote)}</p>
 </section>
 
-${s.taemong ? `<section><h2>${esc(s.name)} 태몽</h2>${paras(s.taemong)}<p class="note">태몽은 아기의 생년월일이 정해진 뒤 <a href="${SAENGIL}/">생일첩</a>에서 띠·별자리·일주와 함께 보면 더 재미있습니다.</p>${coupangBox()}</section>` : ''}
+${s.taemong ? `<section id="taemong"><h2>${esc(s.name)} 태몽</h2>${paras(s.taemong)}<p class="note">태몽은 아기의 생년월일이 정해진 뒤 <a href="${SAENGIL}/">생일첩</a>에서 띠·별자리·일주와 함께 보면 더 재미있습니다.</p>${coupangBox()}</section>` : ''}
 
 ${dynBanner('kkumcheop')}
 <section>
@@ -409,19 +410,24 @@ function catPage(c) {
   write(url, shell({ url, title: `${c.name} 꿈 해몽 — ${list.map((s) => s.name).slice(0, 6).join('·')} 꿈의 뜻`, desc: `${c.desc} ${list.map((s) => q(s)).join(', ')} 해몽.`, body, jsonld: crumbs([{ name: '꿈첩', url: '/' }, { name: c.name, url }]) }));
 }
 
+/* 모음 세 장(길몽·흉몽·태몽) — 분류로 묶고 위에서 바로 건너뛴다 (2026-12-26) */
+const byCat = (has) => CATS.map((c) => ({ c, list: DREAMS.filter((s) => s.cat === c.slug && has(s)) })).filter((g) => g.list.length).map((g) => ({ ...g, n: g.list.length }));
+const jumpChips = (groups) => `<nav class="chips kj" aria-label="분류로 건너뛰기">${groups.map((g) => `<a href="#k-${g.c.slug}">${esc(g.c.name)}<b>${g.n}</b></a>`).join('')}</nav>`;
 function luckPage(kind) {
   const url = kind === 'good' ? '/gilmong/' : '/hyungmong/';
   const name = kind === 'good' ? '길몽' : '흉몽';
   const items = DREAMS.flatMap((s) => s.variants.filter((v) => v.luck === kind).map((v) => ({ s, v })));
+  const groups = byCat((s) => s.variants.some((v) => v.luck === kind)).map((g) => { const list = g.list.map((s) => ({ s, vs: s.variants.filter((v) => v.luck === kind) })); return { c: g.c, list, n: list.reduce((a, x) => a + x.vs.length, 0) }; });
   const body = `
 <div class="overline">꿈첩 · 모음</div>
 <h1>${name} 모음 — ${kind === 'good' ? '좋은 꿈' : '조심할 꿈'} ${items.length}가지</h1>
 <p class="lead">${kind === 'good' ? '전통적으로 재물·명예·인연·건강의 좋은 징조로 읽는 꿈들입니다. 같은 상징이라도 장면에 따라 뜻이 갈리니, 내가 꾼 장면과 가까운 것을 고르세요.' : '전통적으로 조심하라는 뜻으로 읽는 꿈들입니다. 흉몽은 예언이 아니라 "지금 신경 쓰이는 것"을 비추는 거울에 가까우니, 겁내기보다 점검의 계기로 삼으세요.'}</p>
 <section>
-<ul class="vl">
-${items.map(({ s, v }) => `<li><a href="${vUrl(s, v)}">${esc(v.title)}</a> <span class="note">${esc(q(s))}</span><p>${esc(v.summary)}</p></li>`).join('\n')}
-</ul>
+${jumpChips(groups)}
 </section>
+${groups.map((g) => `<section id="k-${g.c.slug}" class="kg"><h2>${esc(g.c.name)} <small>${g.n}</small></h2>
+${g.list.map(({ s, vs }) => `<div class="kr"><a class="kh" href="${sUrl(s)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(kkum(s.name))}</a><ul>${vs.map((v) => `<li><a href="${vUrl(s, v)}">${esc(v.title)}</a><p>${esc(v.summary)}</p></li>`).join('')}</ul></div>`).join('\n')}
+</section>`).join('\n')}
 <p class="note"><a href="${kind === 'good' ? '/hyungmong/' : '/gilmong/'}">${kind === 'good' ? '흉몽' : '길몽'} 모음 보기</a> · <a href="/taemong/">태몽 모음</a></p>
 `;
   write(url, shell({ url, title: `${name} 모음 — ${kind === 'good' ? '좋은 꿈' : '조심할 꿈'} ${items.length}가지 상황별 해몽`, desc: `${name}으로 보는 꿈 ${items.length}가지. ${items.slice(0, 6).map((x) => x.v.title).join(', ')} 등.`, body, jsonld: crumbs([{ name: '꿈첩', url: '/' }, { name: name + ' 모음', url }]) }));
@@ -435,14 +441,18 @@ const firstSentence = (t) => {
 };
 function taemongPage() {
   const url = '/taemong/';
-  const list = DREAMS.filter((s) => s.taemong);
+  const list = DREAMS.filter((s) => s.taemong), groups = byCat((s) => s.taemong);
+  const hot = ['snake', 'pig', 'tiger', 'dragon', 'fish', 'dog', 'cat', 'rabbit', 'turtle', 'fruit', 'flower', 'sun'].map((k) => list.find((s) => s.slug === k)).filter(Boolean);
+  if (hot.length < 8) throw new Error('태몽 그림 버튼이 모자람');
   const body = `
 <div class="overline">꿈첩 · 모음</div>
-<h1>태몽 해몽 — 태몽으로 보는 꿈 ${list.length}가지</h1>
-<p class="lead">태몽은 임신 전후에 본인이나 가족이 꾸는, 아이의 탄생을 알리는 꿈입니다. 동물·과일·자연물이 크고 선명하게 나오며 꿈에서 깬 뒤에도 또렷이 기억나는 것이 특징입니다. 상징별로 전통적으로 어떤 아이를 뜻한다고 보는지 정리했습니다.</p>
-<section>
-${list.map((s) => `<h2><a href="${sUrl(s)}">${esc(s.name)} 태몽</a></h2><p>${firstSentence(s.taemong)} <a href="${sUrl(s)}">${esc(s.name)} 꿈 풀이 전체</a></p>`).join('\n')}
-</section>
+<h1>태몽 해몽</h1>
+<p class="lead">꿈에 무엇이 나왔나요? 누르면 태몽 풀이가 바로 나와요.</p>
+<nav class="hot" aria-label="많이 꾸는 태몽">${hot.map((s) => `<a href="${sUrl(s)}#taemong"><span class="hot-ic">${iconSvg(s)}</span>${esc(s.name.split('·')[0])}</a>`).join('')}</nav>
+<section><h2>태몽이 맞을까요?</h2><ul class="tae-ck"><li>꿈에서 깬 뒤에도 또렷하다</li><li>동물·과일·해처럼 하나가 크게 나왔다</li><li>품에 안기거나 집에 들어왔다</li></ul>
+<p>전통적으로 이런 꿈을 태몽으로 봅니다. 임신 전후에 엄마 아빠뿐 아니라 할머니나 가까운 사람이 대신 꾸기도 해요.</p></section>
+<section><h2>태몽 ${list.length}가지</h2>${jumpChips(groups)}</section>
+${groups.map((g) => `<section id="k-${g.c.slug}" class="kg"><h2>${esc(g.c.name)} <small>${g.n}</small></h2><ul class="tl">${g.list.map((s) => `<li><a href="${sUrl(s)}#taemong"><span class="hot-ic">${iconSvg(s)}</span><span><b>${esc(s.name)} 태몽</b><small>${firstSentence(s.taemong)}</small></span></a></li>`).join('')}</ul></section>`).join('\n')}
 <p class="callout">태몽으로 아들·딸을 가리는 것은 속설이며 과학적 근거는 없습니다. 출산예정일과 임신 주수는 <a href="https://bodyzip.com/due-date/">바디집</a>에서 계산할 수 있고, 아이가 태어나면 <a href="${SAENGIL}/">생일첩</a>에서 생년월일로 띠·별자리·일주를, <a href="${SAJU}/">사주첩</a>에서 사주를 볼 수 있습니다.</p>
 ${coupangBox()}
 `;
