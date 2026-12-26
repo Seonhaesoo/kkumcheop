@@ -212,6 +212,7 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/c
 const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k) => `/d/${k}/`));
 /* 상징 보강(SYMDEEP)·상황 보강 2차(SITDEEP)에 date 가 있으면 그 날 — 나중에 보강한 페이지만 날짜가 바뀌고, 앞서 보강한 페이지 날짜는 그대로 */
 const modOf = (u) => {
+  if (u === '/first-dream/') return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, '');
   return (SYMDEEP[k] && SYMDEEP[k].date) || (SITDEEP[k] && SITDEEP[k].date) || (DEEP_URLS.has(u) ? DEEP_DATE : CONTENT_DATE);
 };
@@ -469,7 +470,8 @@ ${SEARCH('big')}
 <div class="wrap home-cp">${dynBanner('kkumcheop')}</div>
 <div class="wrap hg">
 <section class="hg-a"><h2 class="sec">좋은 꿈인지부터 볼까요?</h2><div class="pick">
-<a href="/gilmong/"><span class="pi good">${ico('check', 22, '#1F6B45', 2.2)}</span><span class="pt"><b>좋은 꿈 모음</b><small>길몽 · ${nGood}가지</small></span>${chev}</a>
+${FIRST_DREAM_ON ? `<a href="/first-dream/"><span class="pi good">初</span><span class="pt"><b>새해 첫 꿈</b><small>1월 1일에 꾼 꿈</small></span>${chev}</a>
+` : ''}<a href="/gilmong/"><span class="pi good">${ico('check', 22, '#1F6B45', 2.2)}</span><span class="pt"><b>좋은 꿈 모음</b><small>길몽 · ${nGood}가지</small></span>${chev}</a>
 <a href="/hyungmong/"><span class="pi bad">${ico('alert', 22, '#A3302A', 2.4)}</span><span class="pt"><b>조심할 꿈 모음</b><small>흉몽 · ${nBad}가지</small></span>${chev}</a>
 <a href="/taemong/"><span class="pi mixed">胎</span><span class="pt"><b>태몽</b><small>아기 꿈 · ${nTae}가지</small></span>${chev}</a>
 </div></section>
@@ -511,6 +513,47 @@ ${g.list.map((s) => `<div class="sym"><b><a href="${sUrl(s)}">${esc(q(s))}</a></
 `;
   write(url, shell({ url, title: `꿈해몽 사전 전체 목록 — 꿈 ${DREAMS.length}가지·상황 ${total}가지`, desc: `뱀꿈·돼지꿈·이빨 빠지는 꿈부터 ${DREAMS.length}가지 꿈과 ${total}가지 상황을 분류별로 모두 모은 꿈해몽 사전 목록입니다.`, body, jsonld: crumbs([{ name: '꿈첩', url: '/' }, { name: '전체 목록', url }]) }));
 }
+
+/* ---------- 새해 첫 꿈 — /first-dream/ (2026-12-26, 손으로 고른 꿈만. 12~2월에는 홈에도 건다) ----------
+ * 일본 하쓰유메 설명은 nippon.com 글로 확인(2026-12-26). 우리나라 쪽은 정해진 날을 단정하지 않는다 */
+function firstDreamPage() {
+  const url = '/first-dream/';
+  const pick = (list) => `<ul class="vl">\n${list.map((k) => { const [a, b] = k.split('/'); const s = bySlug[a], v = s && s.variants.find((x) => x.slug === b); if (!v) throw new Error('first-dream: 없는 꿈 ' + k); return `<li><a href="${vUrl(s, v)}">${esc(v.title)}</a> ${badge(v.luck)}<p>${esc(v.summary)}</p></li>`; }).join('\n')}\n</ul>`;
+  const title = '새해 첫 꿈 해몽 — 1월 1일에 꾼 꿈, 좋은 꿈일까요?';
+  const desc = '새해 첫날 밤에 꾼 꿈의 뜻. 해돋이·용·돼지처럼 반가운 꿈과, 이빨 빠지는 꿈처럼 놀라기 쉬운 꿈을 나눠서 풀어 드려요. 언제 꾼 꿈을 첫 꿈으로 치는지도 적었어요.';
+  const body = `
+<div class="overline">꿈첩 · 새해</div>
+<h1>새해 첫 꿈, 무슨 뜻일까요?</h1>
+<p class="lead">새해 첫 꿈이라고 풀이가 따로 있지는 않아요. 꿈에 나온 것과 그 장면으로 읽어요. 다만 한 해를 여는 때라, 꿈에서 느낀 기분을 올해의 마음가짐으로 삼아 볼 만해요.</p>
+${SEARCH('big')}
+<section>
+<h2>새해에 꾸면 반가운 꿈</h2>
+${pick(['sun/rise', 'dragon/rise', 'pig/house', 'mountain/summit', 'water/clear', 'fire/house', 'ancestor/smile', 'flower/bloom'])}
+</section>
+<section>
+<h2>놀랐지만 나쁘지 않은 꿈</h2>
+<p>깨고 나면 찜찜해도 옛 해몽에서는 좋게 읽는 꿈이에요.</p>
+${pick(['death/me', 'poop/step', 'snake/bite', 'blood/bleed'])}
+</section>
+<section>
+<h2>마음에 걸리는 꿈을 꿨다면</h2>
+<p>한 해가 나쁘다는 뜻이 아니에요. 요즘 무엇이 신경 쓰였는지 돌아보면 충분해요.</p>
+${pick(['teeth/fall', 'chased/stranger', 'falling/height'])}
+</section>
+<section>
+<h2>언제 꾼 꿈이 첫 꿈인가요?</h2>
+<p>딱 정해진 답은 없어요. 1월 1일 밤에 꾼 꿈으로 치는 분도 있고, 설날(2027년 2월 7일) 밤 꿈으로 치는 분도 있어요. 마음에 남는 쪽으로 보세요.</p>
+</section>
+<section>
+<h2>일본에서는 후지산, 매, 가지</h2>
+<p>일본은 새해 첫 꿈을 <b>하쓰유메</b>라고 불러요. 1월 2일 밤이나 1일 밤에 꾼 꿈을 말하고, 첫째는 후지산, 둘째는 매, 셋째는 가지가 나오면 좋다고 해요. 가지는 일본말 소리가 ‘이루다’와 같아서 들어갔다는 이야기가 있어요. <span class="note"><a href="https://www.nippon.com/en/nipponblog/m00061/" target="_blank" rel="noopener">nippon.com 글(영어)</a></span></p>
+</section>
+<p class="callout">잊기 전에 <a href="/journal/">꿈 일기</a>에 적어 두면 연말에 다시 볼 수 있어요. 한 해 흐름이 궁금하면 <a href="${SAJU}/tojeong/">2027년 토정비결</a>도 무료로 볼 수 있어요.</p>
+`;
+  write(url, shell({ url, title, desc, body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: '새해 첫 꿈', url }]), { ...article(title, desc, url), datePublished: '2026-12-26' }] }));
+}
+/* 홈에 거는 때 — 12월 20일~2월 말 */
+const FIRST_DREAM_ON = (() => { const md = BUILD_ISO.slice(5, 10); return md >= '12-20' || md <= '02-28'; })();
 
 function staticPages() {
   const doc = (url, title, desc, body) => write(url, shell({ url, title, desc, body: `<div class="overline">꿈첩</div><h1>${title}</h1><section>${body}</section>` }));
@@ -576,7 +619,7 @@ fs.writeFileSync(path.join(OUT, 'CNAME'), SITE.replace('https://', '') + '\n');
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 for (const s of DREAMS) { symbolPage(s); s.variants.forEach((v, i) => variantPage(s, v, i)); }
 CATS.forEach((c) => { if (DREAMS.some((s) => s.cat === c.slug)) catPage(c); });
-luckPage('good'); luckPage('bad'); taemongPage();
+luckPage('good'); luckPage('bad'); taemongPage(); firstDreamPage();
 homePage(); dictPage(); staticPages(); journalPage(); indexJson(); sitemap();
 console.log(`꿈첩 빌드 완료: 상징 ${DREAMS.length}, 상황 ${DREAMS.reduce((a, s) => a + s.variants.length, 0)}, 페이지 ${urls.length} · 오늘 ${tg.kor}일`);
 
