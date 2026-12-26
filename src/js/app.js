@@ -13,16 +13,83 @@
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   /* 2026-12-16 오타 손질 — 'ㅁ모르는', '과속ㅇ'의 낱자모를 지우고, '닭꿍·쫓아낸끔·오소리 뀸'의 끝을 꿈으로 */
-  function fixq(s) { return String(s || '').replace(/[ㄱ-ㅎㅏ-ㅣ\u1100-\u11ff\u318d]/g, '').replace(/(꿍|끔|뀸)(?=[\s,.!?~]|$)/g, '꿈').replace(/말[을이]?\s*(못\s*하|안\s*나오)/, '소리 안 나오'); }
+  /* 2026-12-26 자주 틀리는 말 — 찾기 전에 바른 말로. 특히 '주은·줏은'(줍다)을 '주는'(주다)으로 읽지 않게 */
+  var TYPO = [[/엘[레리래]?베[이에]?[터타]|엘베/g, '엘리베이터'], [/연[애에얘]인/g, '연예인'], [/벌래/g, '벌레'], [/[주줏줍]은(?=꿈|거|것|돈|\s|$)/g, '주운'], [/[주줏줍]으/g, '주우'], [/줏었/g, '주웠'], [/주[웟윗](?=[는던어다])/g, '주웠'],
+    [/일어버/g, '잃어버'], [/([쌋햇갓왓됏봣탓삿잣엇졋렷겻럿켯쳣])(?=[는던어다네])/g, function (m, c) { return String.fromCharCode(c.charCodeAt(0) + 1); }], [/(전쟁|도박|싸움|시합|경주|경기|게임|내기)(에서|에|을|도)?(이[기겼긴길])/g, '$1$2 $3']];
+  function fixq(s) { s = String(s || ''); TYPO.forEach(function (t) { s = s.replace(t[0], t[1]); }); return s.replace(/[ㄱ-ㅎㅏ-ㅣ\u1100-\u11ff\u318d]/g, '').replace(/(꿍|끔|뀸)(?=[\s,.!?~]|$)/g, '꿈').replace(/말[을이]?\s*(못\s*하|안\s*나오)/, '소리 안 나오'); }
   /* 2026-12-20 치다 만 말 — '꿀단짘·꿀닩·꿀단지쿠'처럼 마지막 글자에 받침이나 다음 글자가 붙은 채 멈춘 검색.
    * 못 찾으면 마지막 글자의 받침을 떼고, 그래도 없으면 마지막 글자를 빼고 한 번 더 찾는다.
    * 2026-12-24 '사장→사자꿈', '살인→살이 찌는 꿈'처럼 멀쩡한 말이 엉뚱한 꿈으로 가서 — 받침은 말끝에 거의 안 오는 것(ㅋ·ㅈ·겹받침 등)만 떼고,
    * 다시 찾은 것은 제목·찾는 말의 낱말 첫머리에 맞을 때만 보여 준다 */
   var ODD = { 2: 1, 3: 1, 5: 1, 6: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 18: 1, 22: 1, 23: 1, 24: 1, 25: 1, 26: 1, 27: 1 };
   function heads(it, w) { return (String(it.t) + ' ' + String(it.k || '')).toLowerCase().split(/[\s·,/()]+/).some(function (x) { return x.indexOf(w) === 0; }); }
+  /* 2026-12-26 뜻이 거꾸로인 짝 — 받다/주다, 이기다/지다, 사다/팔다, 죽다/죽이다처럼 한쪽을 쳤는데 반대쪽 장면이 앞에 서지 않게.
+   * 셋째 칸이 1이면 반대쪽 장면을 아예 빼고, 0이면 뒤로 미룬다. 띄어쓰기를 없앤 말로 견준다 */
+  var OPP = [
+    [/줍|주운|주웠|주워|받[는은았아고거]|얻/, /(^|[^아어여와워려해러])(주[는고거셨시신었며면]|줬|준(다|거|것|$))|건네/, 1],
+    [/이[기겼긴](?!는?척)|승리/, /(에서|한테|에게|싸워서?|싸움에?|전쟁에?|도박에?|경주에?|시합에?|경기에?|게임에?|내기에?)(지[는고거]|졌|진)|패배/, 1],
+    [/사[는거]|샀|구입|구매/, /파는|팔[고았리려]|판$/, 1],
+    [/죽[는은었어]|돌아가[시셨신]|사망/, /죽[이인였일]|죽여|살인/, 0],
+    [/맞[는은았아고]/, /때[리려렸린]/, 0],
+    [/잡[는은았거고](?!아먹)|잡아(?!먹)/, /놓[치쳤친]|놓아주|놔주|잡[히혀혔힌]/, 1],
+    [/들어[오와왔온]/, /(^|[^지])나[가갔간]|달아나|쫓아[내낸냈]/, 1],
+    [/찾[는은았아]/, /잃[어는은었]/, 0],
+    [/(^|[^불])합격/, /불합격|탈락|낙방|시험.*(떨어|망)/, 1],
+    [/빌려[주준줬]/, /빌[리린렸]|빌려(?![주준줬달])/, 1],
+    [/쫓[기겨긴겼]|쫓아[오와왔온]/, /쫓[는은았]|쫓아[내낸냈가갔간]/, 1],
+    [/살이?[찌쪄쪘찐]/, /살이?빠/, 1],
+    [/오르|올라/, /내려/, 1]
+  ];
+  function side(text, i) {
+    var x = norm(text).replace(/쫒/g, '쫓'), a = OPP[i][0].test(x), b = OPP[i][1].test(x);
+    if (!i && b && /(^|[^내제])[이가]/.test(x.split(/주[는고거셨시신었며면]|줬|준|건네/)[0].replace(/[이가](?=[나락])/g, ''))) a = true;   /* '할머니가 음식을 주는' 꿈은 내가 받는 꿈이기도 하다 */
+    return a === b ? (a ? 2 : 0) : a ? 1 : -1;
+  }
+  /* 말이 딱 맞을 때만 sure. 아니면 엔터를 눌러도 바로 넘어가지 않고 목록에서 고르게 한다 */
   function find(qs) {
+    var q = fixq(qs), nq = norm(q), hits = find9(qs), clash = {}, vague = /주었/.test(nq);   /* '돈 주었어요'는 준 것인지 주운 것인지 모른다 */
+    if (!nq) return hits;
+    if (vague) { var up = find9(q.replace(/주었/g, '주웠')).slice(0, 1).filter(function (h) { return !hits[0] || h.it !== hits[0].it; }); hits = hits.slice(0, 1).concat(up, hits.slice(1).filter(function (h) { return !up[0] || h.it !== up[0].it; })); }
+    var was = hits;
+    OPP.forEach(function (o, i) {
+      var a = side(q, i); if (!a || (vague && !i)) return;
+      hits = hits.filter(function (h) {
+        var b = h.it.l ? side(h.it.t, i) : 0;
+        if (b !== a) clash[h.it.u] = 1;
+        return !(o[2] && a * b === -1);
+      });
+      if (o[2]) return;
+      var back = hits.filter(function (h) { return h.it.l && a * side(h.it.t, i) === -1; });   /* 가까운 말 둘 다음에 */
+      if (back.length) { hits = hits.filter(function (h) { return back.indexOf(h) < 0; }); hits = hits.slice(0, 2).concat(back, hits.slice(2)); }
+    });
+    var guess = !hits.length;
+    if (guess) hits = near(q);
+    if (!hits.length) hits = index.filter(function (it) { return !it.l && was.slice(0, 3).some(function (h) { return h.s >= 3 && h.it.u.indexOf(it.u) === 0; }); }).map(function (it) { return { it: it, s: 0.1 }; });   /* 반대쪽 장면뿐이면 그 상징 쪽으로 — '싸워서 지는' → 싸우는 꿈 */
+    function hit(h) { return h && !clash[h.it.u] && (norm(h.it.t) === nq || h.full || (!h.it.l && (' ' + h.it.k).replace(/\s+/g, '').split('꿈').concat(String(h.it.k).split(' ')).indexOf(nq) >= 0)); }
+    var a0 = hits[0], a1 = hits[1];
+    hits.sure = !guess && !vague && (a0 && norm(a0.it.t) === nq || hit(a0)) && !(a1 && a0.it.l && a1.it.l && a0.it.l !== a1.it.l && (norm(a0.it.t) === norm(a1.it.t) || (norm(a0.it.t) !== nq && hit(a1) && Math.abs(a0.s - a1.s) < 0.05)));
+    return hits;
+  }
+  /* 하나도 없을 때 — 자모 하나만 다른 상징 이름(배개→베개, 임심→임신). 늘 고르게만 한다 */
+  function jamo(w) { var o = ''; for (var i = 0; i < w.length; i++) { var c = w.charCodeAt(i) - 0xac00; o += c < 0 || c >= 11172 ? w[i] : String.fromCharCode(0x1100 + Math.floor(c / 588), 0x1161 + Math.floor(c / 28) % 21) + (c % 28 ? String.fromCharCode(0x11a7 + c % 28) : ''); } return o; }
+  function off1(a, b) { if (Math.abs(a.length - b.length) > 1) return false; for (var i = 0; i < a.length && a[i] === b[i];) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1); }
+  function near(q) {
+    var ts = [], w = norm(q), pick = function (f) { return index.filter(function (it) { return !it.l && (it.t + ' ' + it.k).split(/[·\s]+/).map(norm).some(f); }).slice(0, 4).map(function (it) { return { it: it, s: 0.1 }; }); };
+    words(q).forEach(function (x) { if (NOUN[x]) ts.push(x); else if ((x.charCodeAt(x.length - 1) - 0xac00) % 28 === 4 || /[어아]요$/.test(x)) cut(x, ts); });   /* '양말'에서 '말'을 떼지 않게, 풀이말(ㄴ 받침)일 때만 끊는다 */
+    ts = ts.filter(function (x) { return NOUN[x] && !SKIP[x]; });
+    var a = ts.length ? pick(function (x) { return ts.indexOf(x) >= 0; }) : [];   /* '떡 파는 꿈' → 떡 */
+    if (a.length || w.length < 2 || /\s/.test(q.trim())) return a;
+    var c = canon(w), j = jamo(w);
+    a = pick(function (x) { return x.length > 1 && canon(x) === c; });
+    return a.length ? a : pick(function (x) { return x.length > 1 && !/[는은가이]$/.test(x) && off1(j, jamo(x)); });
+  }
+  function find9(qs) {
     var sc = sceneHits(qs), old = find0(sc.q), seen = {};   /* 장면까지 다 맞는 것 먼저, 그 뒤에 예전 방식 */
-    if (!sc.hits.length) return old.length || !sc.alt ? old : find0(sc.alt);
+    if (!sc.hits.length) {
+      if (!old.length && sc.alt) old = find0(sc.alt);
+      if (sc.one) old.forEach(function (h) { if (!h.it.l && words(h.it.t + ' ' + h.it.k).indexOf(sc.one) >= 0) h.full = 1; });   /* '뱀이 나왔어요' */
+      return old;
+    }
     var nq = norm(fixq(qs)), al = index.filter(function (it) { return !it.l && (' ' + it.k).replace(/\s+/g, '').split('꿈').indexOf(nq) >= 0; });
     if (al.length) { sc.hits.forEach(function (h) { h.s += al.indexOf(h.it) >= 0 ? 0.3 : al.some(function (a) { return h.it.u.indexOf(a.u) === 0; }) ? 0 : -1.5; }); sc.hits.sort(function (a, b) { return b.s - a.s; }); }   /* 다른 상징의 찾는 말과 꼭 같으면 그쪽을 먼저 */
     index.forEach(function (it) { if (norm(it.t) === nq) sc.hits.unshift({ it: it, s: 99 }); });
@@ -212,10 +279,11 @@
     if (ts.indexOf('오줌') >= 0 || ts.indexOf('소변') >= 0) ts = ts.map(function (w) { return w === '싸' || w === '보' ? '누' : w; });
     var need = ts.filter(function (w) { return !SKIP[w] && w !== '-'; });
     var neg = ts.indexOf('-') >= 0 || /않|못하/.test(fixed);
+    if (need.length === 1 && !neg) res.one = need[0];
     if (need.length === 1 && ts.length > 1) res.alt = need[0];   /* '똥꾸는꿈·뱀나왔어요' */
     if (need.length < 2) return res;
     var run = function (miss) { PRE.forEach(function (p) {
-      var sc = 0, got = 0, left = miss;
+      var sc = 0, got = 0, left = miss, all = !miss;
       for (var i = 0; i < need.length; i++) {
         var w = need[i], best = 0, f = [[w, 1]].concat((ALT[w] || []).map(function (x) { return [x, 0.8]; }), SYN[w] ? [[SYN[w], 0.75]] : []);
         f.forEach(function (x) {
@@ -223,30 +291,32 @@
           if (v * x[1] > best) best = v * x[1];
         });
         if (!best) { if (left-- > 0 && !(i === 0 && NOUN[w])) { sc -= 1; continue; } return; }
-        if (best >= 1.5) got++;
+        if (best >= 1.5) got++; else all = false;
         sc += best;
       }
       if (got < 2) return;
       var tn = /않|못|안 |없/.test(p.it.t);
       if (neg !== tn) sc -= p.it.l ? 2 : 0;
       sc -= Math.max(0, p.n - need.length) * 0.25;
-      res.hits.push({ it: p.it, s: sc + (p.it.l ? 0.2 : miss) });
+      res.hits.push({ it: p.it, s: sc + (p.it.l ? 0.2 : miss), full: all && (!p.it.l || neg === tn) });
     }); };
     run(0);
     if (!res.hits.length && need.length > 2) run(1);   /* 셋 넘게 쳤는데 다 맞는 게 없으면 하나는 빼고 */
     res.hits.sort(function (a, b) { return b.s - a.s; });
         return res;
   }
+  window.kkumFind = function (qs) { return load().then(function () { if (!norm(qs)) return []; var h = find(qs), r = h.map(function (x) { return x.it; }); r.sure = h.sure; return r; }); };   /* /mix/ 의 찾아서 넣기 */
   Array.prototype.forEach.call(forms, function (form) {
     var input = form.querySelector('input'), box = form.querySelector('.res'), timer = null;
     if (!input || !box) return;
-    function render(qs) {
-      if (!norm(qs)) { box.hidden = true; box.innerHTML = ''; return; }
+    function render(qs, ask) {
+      if (!norm(qs)) { box.hidden = true; box.innerHTML = ''; return []; }
       var hits = find(qs);
       box.innerHTML = hits.length
-        ? hits.map(function (h) { return '<a href="' + h.it.u + '"><span>' + esc(h.it.t) + '</span>' + (h.it.l ? '<span class="luck ' + h.it.l + '">' + LUCK[h.it.l] + '</span>' : '<small>전체 풀이</small>') + '</a>'; }).join('')
+        ? (ask && !hits.sure ? '<p class="res-ask" role="status">꼭 맞는 말은 못 찾았어요. 이 중에 있나요?</p>' : '') + hits.map(function (h) { return '<a href="' + h.it.u + '"><span>' + esc(h.it.t) + '</span>' + (h.it.l ? '<span class="luck ' + h.it.l + '">' + LUCK[h.it.l] + '</span>' : '<small>전체 풀이</small>') + '</a>'; }).join('')
         : '<div class="none">아직 없는 꿈이에요. 비슷한 말로 다시 찾아보세요. 예: 뱀, 이빨, 돈, 죽음</div>';
       box.hidden = false;
+      return hits;
     }
     form._render = render;
     input.addEventListener('focus', function () { load(); document.body.classList.add('typing'); });
@@ -257,7 +327,12 @@
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      load().then(function () { render(input.value); var first = box.querySelector('a'); if (first) location.href = first.getAttribute('href'); });
+      clearTimeout(timer);
+      load().then(function () {
+        var hits = render(input.value, true);
+        if (hits.length && hits.sure) location.href = hits[0].it.u;
+        else if (hits.length) input.blur();   /* 글자판을 내려 목록이 보이게 */
+      });
     });
     document.addEventListener('click', function (e) { if (!form.contains(e.target)) box.hidden = true; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.hidden = true; });

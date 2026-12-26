@@ -3,6 +3,7 @@
  *  /d/{symbol}/{variant}/  상황 페이지 (본문·조언·형제 상황)
  *  /c/{cat}/               분류 페이지
  *  /gilmong/ /hyungmong/ /taemong/  모음 페이지
+ *  /mix/                   꿈 합쳐 보기 — 두세 가지를 골라 함께 (mix.json · src/js/mix.js)
  *  index.json              검색 색인
  * 사용: node tools/build.mjs */
 import fs from 'node:fs';
@@ -15,6 +16,7 @@ import { EXTRA_VARIANTS_D } from '../data/dreams/extra-1226b.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
 import { variantPic, heroPic, iconSvg } from './pics.mjs';
+import { CORE, PICKS } from '../data/mix.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
@@ -185,7 +187,7 @@ ${AD_TURN}
   <nav class="dnav" aria-label="주 메뉴">${DNAV.map(([u, k, n]) => `<a href="${u}"${SECTION_OF(o.url) === k ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
   ${o.home ? '' : SEARCH('top')}
   <details class="menu"><summary aria-label="메뉴">${ico('menu', 24, '#1A1612', 1.8)}</summary><div class="menu-panel">
-    <p class="mp-h">꿈 찾기</p><a href="/d/">분류별 전체 목록</a><a href="/gilmong/">좋은 꿈 모음 <small>길몽</small></a><a href="/hyungmong/">조심할 꿈 모음 <small>흉몽</small></a><a href="/taemong/">태몽</a>
+    <p class="mp-h">꿈 찾기</p><a href="/d/">분류별 전체 목록</a><a href="/gilmong/">좋은 꿈 모음 <small>길몽</small></a><a href="/hyungmong/">조심할 꿈 모음 <small>흉몽</small></a><a href="/taemong/">태몽</a><a href="/mix/">꿈 합쳐 보기 <small>두세 가지가 함께</small></a>
     <p class="mp-h">내 기록</p><a href="/journal/">내 꿈 기록 <small>이 기기에만</small></a>
   </div></details>
 </div></header>
@@ -206,7 +208,7 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : `<div data-nshop="$
   <p class="wrap f-copy">© 꿈첩</p>
 </footer>
 <nav class="tabbar" aria-label="아래 메뉴">${TABS.map(([u, k, n]) => `<a href="${u}"${SECTION_OF(o.url) === k ? ' aria-current="page"' : ''}>${ico(k)}${n}</a>`).join('')}</nav>
-<script src="/js/app.js" defer></script>
+<script src="/js/app.js" defer></script>${o.extraScript || ''}
 <script src="/js/a2hs.js" data-a2hs data-name="꿈첩" data-body="매일 아침 꾼 꿈, 검색 없이 한 번에 찾아보세요." data-after=".dj,.dj-home,.hero-sub,.doc h1" data-need="kkumcheop.journal.v1" data-key="kkumcheop.a2hs.v1" data-sw="/sw.js" defer></script>
 ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/cp-stick.js" data-sub="kkumcheop" data-above=".tabbar" defer></script><script src="https://sajucheop.com/js/nshop.js" defer></script>'}
 </body>
@@ -218,7 +220,7 @@ const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k
 /* 상징 보강(SYMDEEP)·상황 보강 2차(SITDEEP)에 date 가 있으면 그 날 — 나중에 보강한 페이지만 날짜가 바뀌고, 앞서 보강한 페이지 날짜는 그대로 */
 const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries(EXTRA_VARIANTS_D)].flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
-  if (u === '/first-dream/' || NEW_1226.has(u)) return '2026-12-26';
+  if (u === '/first-dream/' || u === '/mix/' || NEW_1226.has(u)) return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, '');
   return (SYMDEEP[k] && SYMDEEP[k].date) || (SITDEEP[k] && SITDEEP[k].date) || (DEEP_URLS.has(u) ? DEEP_DATE : CONTENT_DATE);
 };
@@ -453,7 +455,6 @@ function homePage() {
   const nGood = all.filter((v) => v.luck === 'good').length, nBad = all.filter((v) => v.luck === 'bad').length, nTae = DREAMS.filter((s) => s.taemong).length;
   /* 많이 찾는 꿈 칩 — 네이버·구글에서 많이 들어오는 상징 */
   const HOT = ['snake', 'pig', 'poop', 'teeth', 'money', 'death', 'ancestor', 'water', 'ex', 'bug', 'urine', 'child'].map((k) => bySlug[k]).filter(Boolean);
-  const kkum = (n) => (/는$/.test(n) ? n + ' 꿈' : n);
   const tiles = CATS.map((c) => {
     const list = DREAMS.filter((s) => s.cat === c.slug);
     if (!list.length) return '';
@@ -473,6 +474,7 @@ ${SEARCH('big')}
 <a class="dj-home" hidden href="/journal/"></a>
 <h2 class="sec hot-h">많이 찾는 꿈</h2>
 <nav class="hot" aria-label="많이 찾는 꿈">${HOT.map((s) => `<a href="${sUrl(s)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(kkum(s.name))}</a>`).join('')}</nav>
+<a class="mix-link" href="/mix/"><b>여러 가지가 섞여 나왔나요?</b><span>두세 개 골라 합쳐 보기 →</span></a>
 </div></section>
 <div class="wrap home-cp">${dynBanner('kkumcheop')}</div>
 <div class="wrap hg">
@@ -521,6 +523,44 @@ ${g.list.map((s) => `<div class="sym"><b><a href="${sUrl(s)}">${esc(q(s))}</a></
   write(url, shell({ url, title: `꿈해몽 사전 전체 목록 — 꿈 ${DREAMS.length}가지·상황 ${total}가지`, desc: `뱀꿈·돼지꿈·이빨 빠지는 꿈부터 ${DREAMS.length}가지 꿈과 ${total}가지 상황을 분류별로 모두 모은 꿈해몽 사전 목록입니다.`, body, jsonld: crumbs([{ name: '꿈첩', url: '/' }, { name: '전체 목록', url }]) }));
 }
 
+/* ---------- 꿈 합쳐 보기 /mix/ (2026-12-26) — 두세 가지와 기분을 골라 함께 본다. 세는 법은 src/js/mix.js ---------- */
+const kkum = (n) => (/는$/.test(n) ? n + ' 꿈' : n);
+function mixPage() {
+  const url = '/mix/';
+  for (const s of DREAMS) if (!CORE[s.slug]) throw new Error('mix 핵심 뜻 없음: ' + s.slug);
+  for (const k of Object.keys(CORE).concat(PICKS)) if (!bySlug[k]) throw new Error('mix 에 없는 상징: ' + k);
+  fs.writeFileSync(path.join(OUT, 'mix.json'), JSON.stringify(Object.fromEntries(DREAMS.map((s) => { const n = counts(s); return [s.slug, { n: s.name, q: q(s), w: CORE[s.slug], l: s.lead, c: [n.good, n.bad, n.mixed] }]; }))));
+  const title = '꿈 합쳐 보기 — 뱀도 나오고 물도 나온 꿈, 좋은 꿈일까요?';
+  const desc = '꿈에 여러 가지가 섞여 나왔다면 두세 개와 그때 기분을 골라 보세요. 하나하나의 뜻과 길몽·흉몽, 합치면 어느 쪽이 더 많은지 한눈에 보여 드려요.';
+  const body = `
+${crumbNav([['꿈첩', '/']])}
+<h1>꿈 합쳐 보기</h1>
+<p class="lead">꿈에 나온 것 두세 개를 골라 주세요.</p>
+<div class="mix" id="mix">
+<div class="mx-tray" aria-label="고른 것" aria-live="polite"></div>
+<p class="mx-note" role="status"></p>
+<div class="mx-chips" role="group" aria-label="꿈에 나온 것">${PICKS.map((k) => `<button type="button" data-k="${k}" aria-pressed="false">${iconSvg(bySlug[k], 22)}${esc(kkum(bySlug[k].name))}</button>`).join('')}</div>
+<label class="mx-find"><span>여기 없으면 찾아서 넣기</span><input type="text" id="mx-q" maxlength="30" placeholder="예: 할머니, 지하철, 반지" autocomplete="off" enterkeyhint="done"></label>
+<div class="mx-sug" hidden></div>
+<h2 class="mx-h">꿈속 기분은요? <small>(선택)</small></h2>
+<div class="mx-feel" role="group" aria-label="꿈속 기분">${[['glad', '좋았어요'], ['calm', '덤덤했어요'], ['fear', '무서웠어요'], ['sad', '슬펐어요']].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="false">${n}</button>`).join('')}</div>
+<button type="button" class="mx-go" id="mx-go" disabled>두 개부터 합쳐 볼 수 있어요</button>
+<div class="mx-out" aria-live="polite" hidden></div>
+<noscript><p class="note">합쳐 보기는 자바스크립트가 켜져 있어야 해요. <a href="/d/">전체 목록</a>에서 하나씩 볼 수 있어요.</p></noscript>
+</div>
+<section>
+<h2>어떻게 합치나요?</h2>
+${sceneAcc([
+  ['좋은 쪽과 조심할 쪽을 세요', '고른 것마다 좋은 쪽인지, 조심할 쪽인지, 장면에 따라 다른지 보고 더 많은 쪽을 알려 드려요. 섞였다고 새로운 뜻이 생기지는 않아요.'],
+  ['장면을 고르면 더 정확해요', '물린 뱀과 잡은 뱀은 뜻이 달라요. 장면을 고르면 그 장면의 길흉으로 세고, 안 고르면 꿈첩에 있는 장면 가운데 한쪽이 절반 이상이고 반대쪽의 두 배가 넘거나 같을 때만 그쪽으로 봐요.'],
+  ['기분은 길흉을 바꾸지 않아요', '결과를 어떤 마음으로 받아들이면 좋을지 한 줄 덧붙일 때만 써요.']
+], false)}
+<p class="note">고른 것과 찾은 말은 이 화면에서만 쓰고, 저장하거나 통계로 보내지 않아요.</p>
+</section>
+`;
+  write(url, shell({ url, title, desc, body, jsonld: crumbs([{ name: '꿈첩', url: '/' }, { name: '꿈 합쳐 보기', url }]), extraScript: '\n<script src="/js/mix.js" defer></script>' }));
+}
+
 /* ---------- 새해 첫 꿈 — /first-dream/ (2026-12-26, 손으로 고른 꿈만. 12~2월에는 홈에도 건다) ----------
  * 일본 하쓰유메 설명은 nippon.com 글로 확인(2026-12-26). 우리나라 쪽은 정해진 날을 단정하지 않는다 */
 function firstDreamPage() {
@@ -531,8 +571,14 @@ function firstDreamPage() {
   const body = `
 <div class="overline">꿈첩 · 새해</div>
 <h1>새해 첫 꿈, 무슨 뜻일까요?</h1>
-<p class="lead">새해 첫 꿈이라고 풀이가 따로 있지는 않아요. 꿈에 나온 것과 그 장면으로 읽어요. 다만 한 해를 여는 때라, 꿈에서 느낀 기분을 올해의 마음가짐으로 삼아 볼 만해요.</p>
+<p class="lead">꿈에 나온 것을 누르면 바로 풀이가 나와요.</p>
+<nav class="hot fd-hot" aria-label="새해 첫 꿈에 나온 것">${['pig', 'snake', 'dragon', 'sun', 'ancestor', 'money', 'teeth', 'death', 'water', 'fire', 'poop', 'chased'].map((k) => `<a href="${sUrl(bySlug[k])}"><span class="hot-ic">${iconSvg(bySlug[k])}</span>${esc(kkum(bySlug[k].name))}</a>`).join('')}</nav>
 ${SEARCH('big')}
+<a class="mix-link" href="/mix/"><b>여러 가지가 섞여 나왔나요?</b><span>두세 개 골라 합쳐 보기 →</span></a>
+<section>
+<h2>첫 꿈은 어떻게 읽나요?</h2>
+<p>풀이가 따로 있지는 않아요. 꿈에 나온 것과 그 장면으로 읽어요. 한 해를 여는 때라, 꿈에서 느낀 기분을 올해의 마음가짐으로 삼아 볼 만해요.</p>
+</section>
 <section>
 <h2>새해에 꾸면 반가운 꿈</h2>
 ${pick(['sun/rise', 'dragon/rise', 'pig/house', 'mountain/summit', 'water/clear', 'fire/house', 'ancestor/smile', 'flower/bloom'])}
@@ -591,6 +637,7 @@ function indexJson() {
     items.push({ t: q(s), u: sUrl(s), k: [s.name, ...(s.aliases || [])].join(' '), l: '' });
     for (const v of s.variants) items.push({ t: v.title, u: vUrl(s, v), k: v.k ? s.name + ' ' + v.k : s.name, l: v.luck });
   }
+  items.push({ t: '새해 첫 꿈', u: '/first-dream/', k: '새해 첫꿈 새해첫꿈 새해꿈 신년꿈 신년 1월1일꿈 설날꿈', l: '' });   /* 1월 초에 첫 화면에서 이 말로 찾는다 */
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(items));
 }
 function sitemap() {
@@ -626,7 +673,7 @@ fs.writeFileSync(path.join(OUT, 'CNAME'), SITE.replace('https://', '') + '\n');
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 for (const s of DREAMS) { symbolPage(s); s.variants.forEach((v, i) => variantPage(s, v, i)); }
 CATS.forEach((c) => { if (DREAMS.some((s) => s.cat === c.slug)) catPage(c); });
-luckPage('good'); luckPage('bad'); taemongPage(); firstDreamPage();
+luckPage('good'); luckPage('bad'); taemongPage(); firstDreamPage(); mixPage();
 homePage(); dictPage(); staticPages(); journalPage(); indexJson(); sitemap();
 console.log(`꿈첩 빌드 완료: 상징 ${DREAMS.length}, 상황 ${DREAMS.reduce((a, s) => a + s.variants.length, 0)}, 페이지 ${urls.length} · 오늘 ${tg.kor}일`);
 
