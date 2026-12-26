@@ -11,6 +11,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { DREAMS, CATS } from '../data/dreams/index.mjs';
 import { EXTRA_VARIANTS_C } from '../data/dreams/extra-1226.mjs';
+import { EXTRA_VARIANTS_D } from '../data/dreams/extra-1226b.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
 import { variantPic, heroPic, iconSvg } from './pics.mjs';
@@ -215,7 +216,7 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/c
 /* 보강한 페이지만 고친 날을 새로 — 사이트맵 lastmod·Article dateModified */
 const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k) => `/d/${k}/`));
 /* 상징 보강(SYMDEEP)·상황 보강 2차(SITDEEP)에 date 가 있으면 그 날 — 나중에 보강한 페이지만 날짜가 바뀌고, 앞서 보강한 페이지 날짜는 그대로 */
-const NEW_1226 = new Set(Object.entries(EXTRA_VARIANTS_C).flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
+const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries(EXTRA_VARIANTS_D)].flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
   if (u === '/first-dream/' || NEW_1226.has(u)) return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, '');

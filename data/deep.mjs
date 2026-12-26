@@ -3,6 +3,7 @@
  * 틀로 찍지 않고 꿈마다 따로 쓴다. 고친 날은 DEEP_DATE(사이트맵 lastmod·Article dateModified). */
 import { EXTRA_SITDEEP } from './dreams/extra-1212.mjs';
 import { EXTRA_SITDEEP_B } from './dreams/extra-1212b.mjs';
+import { EXTRA_DEEP_D } from './dreams/extra-1226b.mjs';
 export const DEEP_DATE = '2026-10-13';
 
 export const DEEP = {
@@ -1015,3 +1016,5 @@ export const SITDEEP = {
 };
 /* 2026-12-12 상황 보강 3차 */
 Object.assign(SITDEEP, EXTRA_SITDEEP, EXTRA_SITDEEP_B);
+/* 2026-12-26 6차 — 홈 '요즘 많이 찾는 꿈'은 DEEP 앞 여덟 개라 뒤에 붙인다 */
+Object.assign(DEEP, EXTRA_DEEP_D);
