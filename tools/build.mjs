@@ -93,6 +93,8 @@ const faqBox = (qas) => `<div class="faq">${qas.map(([fq, fa]) => `<div class="q
 /* 2026-12-13 화면 개선 — 장면 풀이는 접는 목록(details), 제목을 누르면 펼친다. 내용은 HTML에 그대로 있다 */
 const sceneAcc = (rows, openFirst) => `<div class="acc">${rows.map(([k, t], i) => `<details${openFirst && i === 0 ? ' open' : ''}><summary>${esc(k)}</summary><p>${esc(t)}</p></details>`).join('')}</div>`;
 const simCards = (pairs) => `<div class="simc">${pairs.map(([x, y]) => `<a href="${vUrl(x, y)}"><b>${esc(y.title)}</b>${badge(y.luck)}</a>`).join('')}</div>`;
+/* 2026-12-26 판정 바로 아래 두 줄 칩 — 옆으로 넘긴다. 첫 화면에서 다음에 누를 곳이 보이게(전엔 뜻 아래 카드였다) */
+const simChips = (pairs) => `<div class="simch">${pairs.map(([x, y]) => `<a href="${vUrl(x, y)}">${esc(y.title)}${badge(y.luck)}</a>`).join('')}</div>`;
 const vRow = (x, y) => `<li><a href="${vUrl(x, y)}"><span>${esc(y.title)}</span>${badge(y.luck)}</a></li>`;
 /* 2026-11-21 쿠팡 다이나믹 배너를 상황 페이지(/d/<상징>/<상황>/)에서는 뺐다 — 배너를 넣은 11/16부터 상황 페이지 방문이
  * 27% 줄어 원인인지 보는 시험. 상징 페이지에는 그대로 둔다. 11/28 무렵 두 쪽을 견줘 보고 되돌리거나 다 뺀다 */
@@ -311,7 +313,8 @@ function variantPage(s, v, i) {
   const pv = s.variants[i - 1], nx = s.variants[i + 1];
   const dp = DEEP[`${s.slug}/${v.slug}`], sd = SITDEEP[`${s.slug}/${v.slug}`], sim = similar(s, v);
   /* 2026-12-20 같은 상징의 다른 장면을 뜻 바로 아래 카드로 — 방문자 대부분이 한 쪽만 보고 나가는데(세션당 1.4쪽),
-   * 전엔 바로 아래 '비슷한 꿈'이 다른 상징(집꿈 → 교통사고)이라 덜 맞았다. 다른 상징 카드는 아래 목록 뒤로 */
+   * 전엔 바로 아래 '비슷한 꿈'이 다른 상징(집꿈 → 교통사고)이라 덜 맞았다. 다른 상징 카드는 아래 목록 뒤로.
+   * 2026-12-26 뜻 아래에서 판정 바로 아래로 올리고, 기록·보내기 버튼은 뜻을 읽은 뒤로 내렸다 */
   const near = s.variants.filter((x) => x !== v && x.luck === v.luck).concat(s.variants.filter((x) => x !== v && x.luck !== v.luck)).slice(0, 6).map((x) => [s, x]);
   /* 앞선 보강(DEEP)이 있으면 그 장면·질문 뒤에 2차 보강(SITDEEP)을 이어 붙인다 */
   const scenes = [...((dp && dp.scenes) || []), ...((sd && sd.scenes) || [])];
@@ -320,7 +323,12 @@ function variantPage(s, v, i) {
 ${crumbNav([['꿈첩', '/'], [c.name, cUrl(c)], [q(s), sUrl(s)]])}
 <h1>${esc(v.title)}</h1>
 ${verdict(v)}
-${djBtn(url, v.title, s.name, v.luck)}
+${near.length ? `
+<section class="near">
+<h2>${esc(q(s))}, 다른 장면</h2>
+${simChips(near)}
+</section>
+` : ''}
 ${scenes.length ? `
 <section class="sc-top">
 <h2>어떤 장면이었나요?</h2>
@@ -334,12 +342,7 @@ ${paras(v.body)}
 <div class="advice"><b>이렇게 해 보세요</b><p>${esc(v.advice)}</p></div>
 </div>
 </section>
-${near.length ? `
-<section>
-<h2>${esc(q(s))}, 다른 장면</h2>
-${simCards(near)}
-</section>
-` : ''}
+${djBtn(url, v.title, s.name, v.luck)}
 ${sajuBox()}
 ${dynBanner('kkumcheop')}
 ${dp && dp.when ? `
