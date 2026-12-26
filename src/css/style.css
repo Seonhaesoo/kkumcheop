@@ -450,6 +450,11 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 /* 2026-12-13 해몽 보내기(공유) — 기록 버튼 옆 */
 .dj { flex-wrap: wrap; }
 .dj-share { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--chip-line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 15px var(--sans); cursor: pointer; }
+.dj-card { min-height: 44px; padding: 0 14px; border: 1px solid var(--chip-line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 15px var(--sans); cursor: pointer; }
+.dj-pic { margin-top: 14px; max-width: 360px; }   /* 해몽 그림 카드 (2026-12-26) */
+.dj-pic img { display: block; width: 100%; height: auto; border: 1px solid var(--chip-line); border-radius: 12px; }
+.dj-pic p { margin: 10px 0 0; display: flex; gap: 8px; }
+.dj-pic a, .dj-pic button { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--chip-line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
 .share-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 12px; background: #1A1612; color: #FFFFFF; font-size: 14px; line-height: 1.45; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
 
 /* 2026-12-13 첫 화면 '많이 찾는 꿈' — 그림 바둑판(휴대폰 4칸) */

@@ -350,6 +350,57 @@
       else ask();
     });
   });
+  /* 2026-12-26 해몽을 그림 한 장으로 — 이 기기 안에서 그린다. 누를 때만 그리고 광고·추적은 없다 */
+  var LUCK = { good: ['길몽', '#1F6B45', '#E4F1E8'], bad: ['조심할 꿈', '#A3302A', '#F8E6E3'], mixed: ['장면 따라 달라요', '#7A5A12', '#F6EDD6'] };
+  function lines(x, t, w, max) {
+    var out = [], cur = '';
+    t.split(' ').forEach(function (word) {
+      if (cur && x.measureText(cur + ' ' + word).width > w) { out.push(cur); cur = word; } else cur = cur ? cur + ' ' + word : word;
+    });
+    if (cur) out.push(cur);
+    if (out.length > max) { out = out.slice(0, max); out[max - 1] = out[max - 1].replace(/[.,]?$/, '…'); }
+    return out;
+  }
+  function drawCard(t, l, body) {
+    var S = 1080, c = document.createElement('canvas'), x, L = LUCK[l] || LUCK.mixed; c.width = c.height = S; x = c.getContext('2d');
+    var serif = '"Noto Serif KR", "Nanum Myeongjo", serif', sans = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    x.fillStyle = '#FBF7EF'; x.fillRect(0, 0, S, S); x.strokeStyle = '#D9CDB8'; x.lineWidth = 3; x.strokeRect(48, 48, S - 96, S - 96);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '700 78px ' + serif; var T = lines(x, t, S - 220, 3);
+    x.font = '500 44px ' + sans; var B = lines(x, body, S - 240, 6);
+    var y = Math.max(110, (S - 60 - (76 + 102 + T.length * 104 + 24 + B.length * 68)) / 2);   /* 글 길이에 맞춰 가운데 */
+    x.font = '700 40px ' + sans; var bw = x.measureText(L[0]).width + 72;
+    x.fillStyle = L[2]; x.fillRect((S - bw) / 2, y, bw, 76); x.fillStyle = L[1]; x.fillText(L[0], S / 2, y + 40); y += 178;
+    x.fillStyle = '#1F1A14'; x.font = '700 78px ' + serif;
+    T.forEach(function (s) { x.fillText(s, S / 2, y); y += 104; });
+    x.fillStyle = '#4A4238'; x.font = '500 44px ' + sans; y += 24;
+    B.forEach(function (s) { x.fillText(s, S / 2, y); y += 68; });
+    x.fillStyle = '#8A7E6C'; x.font = '500 32px ' + sans; x.fillText('꿈첩 · dream.sajucheop.com', S / 2, S - 104);
+    return c;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.dj-card'), function (b) {
+    b.addEventListener('click', function () {
+      var box = b.closest('.dj'), old = box.nextElementSibling;
+      if (old && old.className === 'dj-pic') { old.remove(); return; }
+      var t = box.getAttribute('data-t') || '', u = box.getAttribute('data-u'), d = document.querySelector('meta[name="description"]');
+      var body = ((d && d.content) || '').replace(/^[^.]*\.\s*/, '');
+      var go = function () {
+        var c = drawCard(t, box.getAttribute('data-l'), body), pic = document.createElement('div'), img = new Image(), row = document.createElement('p'), a = document.createElement('a'), name = t.replace(/[\\/:*?"<>|]/g, '') + '.png';
+        pic.className = 'dj-pic'; img.src = c.toDataURL('image/png'); img.alt = t + ' 해몽 그림'; img.width = img.height = 1080;
+        a.href = img.src; a.download = name; a.textContent = '저장'; row.appendChild(a);
+        a.addEventListener('click', function () { ev('card_save', { item_id: u }); });
+        c.toBlob(function (bl) {
+          var f = null; try { f = bl && new File([bl], name, { type: 'image/png' }); } catch (e) { /* 옛 브라우저 */ }
+          if (!f || !navigator.canShare || !navigator.canShare({ files: [f] })) return;
+          var s = document.createElement('button'); s.type = 'button'; s.textContent = '그림 보내기'; row.appendChild(s);
+          s.addEventListener('click', function () { navigator.share({ files: [f], title: t }).then(function () { ev('card_share', { item_id: u }); }).catch(function () { /* 닫음 */ }); });
+        }, 'image/png');
+        pic.appendChild(img); pic.appendChild(row); box.parentNode.insertBefore(pic, box.nextSibling);
+        ev('card_make', { item_id: u });
+      };
+      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 78px "Noto Serif KR"', t), document.fonts.load('500 44px "Noto Sans KR"', body)]).then(go, go); else go();
+    });
+  });
   var sent = {};
   Array.prototype.forEach.call(document.querySelectorAll('form.search'), function (form) {
     var input = form.querySelector('input'), box = form.querySelector('.res'), timer = null;
