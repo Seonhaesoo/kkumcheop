@@ -10,7 +10,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { DREAMS, CATS } from '../data/dreams/index.mjs';
-import { coupangBox, hasCoupang, dynBanner } from '../data/coupang.mjs';
+import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
 import { variantPic, heroPic, iconSvg } from './pics.mjs';
 
@@ -172,6 +172,7 @@ ${ld}
 <meta property="og:description" content="${esc(o.desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="${SITE}${o.url}">
+${AD_TURN}
 </head>
 <body${o.home ? ' class="home"' : ''}>
 <header class="top"><div class="top-in">
