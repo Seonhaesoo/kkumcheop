@@ -10,6 +10,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { DREAMS, CATS } from '../data/dreams/index.mjs';
+import { EXTRA_VARIANTS_C } from '../data/dreams/extra-1226.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
 import { variantPic, heroPic, iconSvg } from './pics.mjs';
@@ -211,8 +212,9 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/c
 /* 보강한 페이지만 고친 날을 새로 — 사이트맵 lastmod·Article dateModified */
 const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k) => `/d/${k}/`));
 /* 상징 보강(SYMDEEP)·상황 보강 2차(SITDEEP)에 date 가 있으면 그 날 — 나중에 보강한 페이지만 날짜가 바뀌고, 앞서 보강한 페이지 날짜는 그대로 */
+const NEW_1226 = new Set(Object.entries(EXTRA_VARIANTS_C).flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
-  if (u === '/first-dream/') return '2026-12-26';
+  if (u === '/first-dream/' || NEW_1226.has(u)) return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, '');
   return (SYMDEEP[k] && SYMDEEP[k].date) || (SITDEEP[k] && SITDEEP[k].date) || (DEEP_URLS.has(u) ? DEEP_DATE : CONTENT_DATE);
 };
@@ -570,7 +572,7 @@ function staticPages() {
 <p class="note">시행일: 2026-09-05</p>`);
   doc('/privacy/', '개인정보처리방침', '꿈첩 개인정보처리방침.', `
 <p>꿈첩은 방문자의 개인정보를 소중히 다룹니다.</p>
-<h3>1. 수집하는 정보</h3><p>사이트는 회원가입을 받지 않으며 이름·연락처 등 개인정보를 직접 수집하지 않습니다. 검색어는 브라우저 안에서만 처리됩니다.</p>
+<h3>1. 수집하는 정보</h3><p>사이트는 회원가입을 받지 않으며 이름·연락처 등 개인정보를 직접 수집하지 않습니다. 검색창에 넣은 말은 어떤 꿈을 더 풀이할지 정하려고 Google Analytics 통계에 남기며, 누가 찾았는지는 알 수 없습니다. 이름이나 연락처는 검색창에 넣지 마세요.</p>
 <h3>2. 쿠키와 제3자 서비스</h3><p>사이트는 방문 통계를 위해 Google Analytics를, 광고 게재를 위해 Google AdSense를 사용합니다.${hasCoupang() ? ' 태몽 풀이의 쿠팡 링크(쿠팡 파트너스)를 누르면 쿠팡으로 이동하며, 그 뒤 구매가 생기면 꿈첩이 일정액의 수수료를 받을 수 있습니다. 이 과정의 쿠키는 쿠팡이 관리합니다.' : ''} Google은 쿠키를 이용해 방문 기록과 관심사에 맞춘 광고를 보여줄 수 있습니다. 맞춤 광고는 <a href="https://www.google.com/settings/ads" rel="noopener">Google 광고 설정</a>에서, 쿠키 사용은 브라우저 설정에서 거부할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google 정책 페이지</a>를 참고하세요.</p>
 <h3>3. 정보의 보관과 파기</h3><p>사이트가 직접 보관하는 개인정보는 없습니다.</p>
 <h3>4. 문의</h3><p>개인정보 관련 문의는 <a href="${SAJU}/">사주첩</a>의 연락처로 보내 주세요.</p>
@@ -582,7 +584,7 @@ function indexJson() {
   const items = [];
   for (const s of DREAMS) {
     items.push({ t: q(s), u: sUrl(s), k: [s.name, ...(s.aliases || [])].join(' '), l: '' });
-    for (const v of s.variants) items.push({ t: v.title, u: vUrl(s, v), k: s.name, l: v.luck });
+    for (const v of s.variants) items.push({ t: v.title, u: vUrl(s, v), k: v.k ? s.name + ' ' + v.k : s.name, l: v.luck });
   }
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(items));
 }
