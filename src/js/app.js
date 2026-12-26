@@ -16,7 +16,8 @@
   /* 2026-12-26 자주 틀리는 말 — 찾기 전에 바른 말로. 특히 '주은·줏은'(줍다)을 '주는'(주다)으로 읽지 않게 */
   var TYPO = [[/엘[레리래]?베[이에]?[터타]|엘베/g, '엘리베이터'], [/연[애에얘]인/g, '연예인'], [/벌래/g, '벌레'], [/[주줏줍]은(?=꿈|거|것|돈|\s|$)/g, '주운'], [/[주줏줍]으/g, '주우'], [/줏었/g, '주웠'], [/주[웟윗](?=[는던어다])/g, '주웠'],
     [/일어버/g, '잃어버'], [/([쌋햇갓왓됏봣탓삿잣엇졋렷겻럿켯쳣])(?=[는던어다네])/g, function (m, c) { return String.fromCharCode(c.charCodeAt(0) + 1); }], [/(전쟁|도박|싸움|시합|경주|경기|게임|내기)(에서|에|을|도)?(이[기겼긴길])/g, '$1$2 $3']];
-  function fixq(s) { s = String(s || ''); TYPO.forEach(function (t) { s = s.replace(t[0], t[1]); }); return s.replace(/[ㄱ-ㅎㅏ-ㅣ\u1100-\u11ff\u318d]/g, '').replace(/(꿍|끔|뀸)(?=[\s,.!?~]|$)/g, '꿈').replace(/말[을이]?\s*(못\s*하|안\s*나오)/, '소리 안 나오'); }
+  /* '이가 빠졌어요'는 썩은 이가 아니라 이빨 꿈으로, '죽은 사람이 나왔어요'는 돌아가신 분 꿈으로 (2026-12-26) */
+  function fixq(s) { s = String(s || '').replace(/^\s*이[가는]?\s*(?=빠[지져졌진]|부러|흔들|깨[지져졌진])/, '이빨이 ').replace(/^\s*죽은\s*(?:사람|분)(?:이|을|과|이랑)?\s*(?=$|꿈|나오|나온|나왔|보[는이인]|본|봤|만나|만났)/, '돌아가신 분 '); TYPO.forEach(function (t) { s = s.replace(t[0], t[1]); }); return s.replace(/[ㄱ-ㅎㅏ-ㅣ\u1100-\u11ff\u318d]/g, '').replace(/(꿍|끔|뀸)(?=[\s,.!?~]|$)/g, '꿈').replace(/말[을이]?\s*(못\s*하|안\s*나오)/, '소리 안 나오'); }
   /* 2026-12-20 치다 만 말 — '꿀단짘·꿀닩·꿀단지쿠'처럼 마지막 글자에 받침이나 다음 글자가 붙은 채 멈춘 검색.
    * 못 찾으면 마지막 글자의 받침을 떼고, 그래도 없으면 마지막 글자를 빼고 한 번 더 찾는다.
    * 2026-12-24 '사장→사자꿈', '살인→살이 찌는 꿈'처럼 멀쩡한 말이 엉뚱한 꿈으로 가서 — 받침은 말끝에 거의 안 오는 것(ㅋ·ㅈ·겹받침 등)만 떼고,
@@ -62,6 +63,7 @@
       var back = hits.filter(function (h) { return h.it.l && a * side(h.it.t, i) === -1; });   /* 가까운 말 둘 다음에 */
       if (back.length) { hits = hits.filter(function (h) { return back.indexOf(h) < 0; }); hits = hits.slice(0, 2).concat(back, hits.slice(2)); }
     });
+    var ti = {}; hits = hits.filter(function (h) { var n = norm(h.it.t); return ti[n] && h.it.l ? false : (ti[n] = 1); });   /* 제목이 같은 장면은 하나만 ('남편·아내가 바람피우는 꿈' 두 쪽) */
     var guess = !hits.length;
     if (guess) hits = near(q);
     if (!hits.length) hits = index.filter(function (it) { return !it.l && was.slice(0, 3).some(function (h) { return h.s >= 3 && h.it.u.indexOf(it.u) === 0; }); }).map(function (it) { return { it: it, s: 0.1 }; });   /* 반대쪽 장면뿐이면 그 상징 쪽으로 — '싸워서 지는' → 싸우는 꿈 */
