@@ -17,6 +17,7 @@ import { EXTRA_VARIANTS_E } from '../data/dreams/extra-1227.mjs';
 import { EXTRA_VARIANTS_F } from '../data/dreams/extra-1227b.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
+import { SITDEEP_1227 } from '../data/sitdeep-1227.mjs';
 import { SYMDEEP_1227 } from '../data/symdeep-1227.mjs';
 import { variantPic, heroPic, iconSvg } from './pics.mjs';
 import { CORE, PICKS } from '../data/mix.mjs';
@@ -155,6 +156,8 @@ const DNAV = [['/d/', 'cats', '분류별 목록'], ['/gilmong/', 'good', '좋은
  * 구글 노출이 있던 상황 페이지만 남긴다(서치콘솔 9/1~10/8). 상징·분류·모음 페이지는 모두 남김. 구글용 sitemap.xml 에서 빼고 전체는 sitemap-all.xml */
 /* 2026-10-13 보강 풀이(data/deep.mjs)를 넣은 상황 페이지는 내용이 충분해 구글에도 다시 연다 */
 /* 비(rain) 상황 4장은 보강 풀이(DEEP) 없이 열려 있어 2026-10-24 감사로 다시 구글 제외. DEEP 를 쓰면 저절로 열린다 */
+/* 2026-12-27 많이 찾는 장면 30가지 자세히 — 같은 방식으로 얹는다 */
+Object.assign(SITDEEP, SITDEEP_1227);
 /* 2026-11-21 상황 보강 2차(SITDEEP)를 넣은 상황 페이지도 같은 기준으로 연다 */
 const G_KEEP = new Set([...Object.keys(DEEP), ...Object.keys(SITDEEP)].map((k) => `/d/${k}/`));
 const gNo = (url) => /^\/d\/[^/]+\/[^/]+\/$/.test(url || '') && !G_KEEP.has(url);
@@ -370,10 +373,10 @@ ${paras(v.body)}
 ${djBtn(url, v.title, s.name, v.luck)}
 ${sajuBox()}
 ${dynBanner('kkumcheop')}
-${dp && dp.when ? `
+${(dp && dp.when) || (sd && sd.when) ? `
 <section>
 <h2>이럴 때 자주 꿉니다</h2>
-${paras(dp.when)}
+${paras((dp && dp.when) || sd.when)}
 </section>
 ` : ''}${sd && sd.after ? `
 <section>
