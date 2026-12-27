@@ -325,8 +325,14 @@ ${faqBox([
 /* ---------- 상황 페이지 ---------- */
 function variantPage(s, v, i) {
   const url = vUrl(s, v), c = catOf(s);
-  const title = `${v.title} — ${LUCK[v.luck]}, ${q(s)} 해몽`;
-  const desc = `${v.title}은 ${LUCK[v.luck]}${v.luck === 'mixed' ? '(상황에 따라 다름)' : ''}으로 봅니다. ${v.summary}`;
+  /* 12-27 에 새로 낸 쪽만 — 사람들이 치는 말(k 앞의 두 개)을 제목 앞에. 예전 쪽 제목은 네이버 순위가 있어 그대로 둔다 */
+  const isNew = (s.fresh || NEW_1227.has(url)) && v.k;
+  const says = isNew ? String(v.k).split(/(?<=꿈) /).filter((x) => /꿈$/.test(x) && x.replace(/[ 을를이가은는]/g, '') !== v.title.replace(/[ 을를이가은는]/g, '')) : [];
+  const saySet = says.filter((x, i) => says.findIndex((y) => y.replace(/[ 을를이가에]/g, '') === x.replace(/[ 을를이가에]/g, '')) === i).slice(0, 2);
+  const line1 = v.summary.match(/^.*?[.?!](?= |$)/)[0].replace(/\.$/, '');
+  const heads = (v.title.length <= 14 ? [v.title, ...saySet] : saySet).slice(0, 2);
+  const title = isNew ? `${(heads.length ? heads : [v.title]).join('·')} 해몽 — ${line1.length <= 28 ? line1 : VERDICT[v.luck]}` : `${v.title} — ${LUCK[v.luck]}, ${q(s)} 해몽`;
+  const desc = isNew ? `${v.title} 풀이(${LUCK[v.luck]}). ${v.body.split('\n\n')[0].replace(/<[^>]+>/g, '').match(/^.*?[.?!](?= |$)/)[0]}` : `${v.title}은 ${LUCK[v.luck]}${v.luck === 'mixed' ? '(상황에 따라 다름)' : ''}으로 봅니다. ${v.summary}`;
   const sib = s.variants.filter((x) => x !== v).map((x) => vRow(s, x)).join('\n');
   const pv = s.variants[i - 1], nx = s.variants[i + 1];
   const dp = DEEP[`${s.slug}/${v.slug}`], sd = SITDEEP[`${s.slug}/${v.slug}`], sim = similar(s, v);
