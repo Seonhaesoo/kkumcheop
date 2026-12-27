@@ -351,7 +351,7 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .fold-txt.folded { position: relative; max-height: 9.2em; overflow: hidden; }
 .fold-txt.folded::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.2em; background: linear-gradient(rgba(250,247,241,0), var(--bg)); }
 .fold-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--seal); cursor: pointer; }
-.simc { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.simc { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .simc::-webkit-scrollbar { display: none; }
 .simc a { flex: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; width: 168px; min-height: 92px; padding: 12px 13px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; scroll-snap-align: start; }
 .simc a:hover { border-color: var(--ink); }
@@ -420,7 +420,7 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .doc .rail-h h3, .rail-h h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
 .rail-h h3 b { color: var(--muted); font-weight: 600; }
 .rail-hint { font-size: 12.5px; color: var(--faint); }
-.rail { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.rail { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 10px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: thin; }
 .vc { flex: none; width: 150px; scroll-snap-align: start; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; }
 .vc:hover { border-color: var(--chip-line); box-shadow: 0 4px 14px rgba(26, 22, 18, .08); }
 .vc .pic { height: 96px; display: grid; place-items: center; }
