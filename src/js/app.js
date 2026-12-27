@@ -62,7 +62,7 @@
       var f = [w]; if (w.length > 1 && /[이가을를은는의과와도]$/.test(w)) f.push(w.slice(0, -1));
       f.some(function (x) {
         var s = index.filter(function (it) { return !it.l && (names(it).indexOf(x) >= 0 || (x.length > 1 && (it.k + '').split(/[,]|꿈 /).map(norm).indexOf(x) >= 0)); }).sort(function (a, b) { return (names(b).indexOf(x) >= 0) - (names(a).indexOf(x) >= 0); });
-        if (!s.length && x.length > 1 && !SKIP[x]) s = index.filter(function (it) { return it.l && String(it.k || '').split('꿈').map(norm).indexOf(x) >= 0; });
+        if (!s.length && x.length > 1 && !SKIP[x]) s = index.filter(function (it) { return it.l && String(it.k || '').replace(/^\S+\s/, '').split('꿈').map(norm).indexOf(x) >= 0; });
         if (s.length) pick.push([x, s]); return s.length;
       });
     });
