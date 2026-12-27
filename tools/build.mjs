@@ -326,7 +326,7 @@ ${faqBox([
   /* '길몽인가요'(위 콜아웃 luckNote 반복)·'얼마나 믿을 수 있나요'(163장 같은 문장)는 뺐다 — 2026-10-24 감사 */
   ['같은 꿈을 여러 번 꾸면 어떤 뜻인가요?', `대개는 마음에 걸린 일이 아직 안 끝났을 때 같은 꿈을 또 꿉니다. ${esc(s.repeat || '요즘 자꾸 생각나는 사람이나 일이 있는지 떠올려 보세요.')}`],
 ])}
-<p class="note"><a href="/ask/repeat/">같은 꿈을 자꾸 꿀 때</a> · <a href="/ask/tell/">꿈을 말해도 되나요</a> · <a href="/ask/">꿈 궁금증 모두</a></p>
+<p class="note">${askFor(s)}<a href="/ask/repeat/">같은 꿈을 자꾸 꿀 때</a> · <a href="/ask/tell/">꿈을 말해도 되나요</a> · <a href="/ask/">꿈 궁금증 모두</a></p>
 </section>
 `;
   write(url, shell({ url, title, desc, body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: c.name, url: cUrl(c) }, { name: q(s), url }]), article(title, desc, url)] }));
@@ -334,6 +334,9 @@ ${faqBox([
 
 /* ---------- 상황 페이지 ---------- */
 /* 꿈 궁금증으로 가는 한 줄 — 좋은 꿈은 말해도 되는지, 나쁜 꿈은 악몽·말하기, 갈리는 꿈은 같은 꿈·새벽 꿈 */
+/* 이 꿈을 본 사람이 이어서 묻는 것 */
+const ASK_FOR = { pregnant: 'pregnancy birth baby', 'money-dreams': 'pig poop money gold lottery fire water debt bank', 'pass-dreams': 'exam workplace school trophy dragon', nightmare: 'chased ghost zombie falling goblin', paralysis: 'paralysis', person: 'ex celebrity friend firstlove stranger kiss coworker', color: 'colors', 'taemong-gender': 'twins child' };
+const askFor = (s) => { const k = Object.keys(ASK_FOR).find((x) => ASK_FOR[x].split(' ').includes(s.slug)); if (!k) return ''; const a = ASK.find((x) => x.slug === k); return `<a href="/ask/${k}/">${esc(a.name)}</a> · `; };
 const askLine = (s, v) => { const pick = s.cat === 'person' && !/^(baby|pregnancy)$/.test(s.slug) ? [ASK.find((a) => a.slug === 'person'), ...['repeat', 'tell', 'bad'].map((k) => ASK.find((a) => a.slug === k))] : { good: ['tell', 'valid', 'sell', 'nap'], bad: ['bad', 'nightmare', 'tell', 'repeat'], mixed: ['repeat', 'nap', 'foresee', 'tell'] }[v.luck].map((k) => ASK.find((a) => a.slug === k)); return `<section>\n<h2>${{ good: '좋은 꿈을 꿨을 때 많이 묻는 것', bad: '꿈자리가 사나웠을 때', mixed: '꿈을 두고 많이 묻는 것' }[v.luck]}</h2>\n<nav class="ask-g four">${pick.map((a) => `<a href="/ask/${a.slug}/"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav>\n</section>`; };
 function variantPage(s, v, i) {
   const url = vUrl(s, v), c = catOf(s);
@@ -573,7 +576,7 @@ ${homeToday()}
 <nav class="hot" aria-label="새로 들어온 꿈">${NEWS.map((s) => `<a href="${sUrl(s)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(kkum(s.name.split('·')[0]))}</a>`).join('')}</nav></section>
 <div class="wrap home-cp">${dynBanner('kkumcheop')}</div>
 <section class="wrap askin"><div class="sec-row"><h2 class="sec">이런 것도 궁금하시죠?</h2><a href="/ask/">모두 보기 →</a></div>
-<nav class="ask-g" aria-label="꿈 궁금증">${['person', 'valid', 'tell', 'nightmare', 'paralysis', 'taemong-gender'].map((k) => ASK.find((a) => a.slug === k)).map((a) => `<a href="${askUrl(a)}"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav></section>
+<nav class="ask-g" aria-label="꿈 궁금증">${['person', 'valid', 'tell', 'nightmare', 'money-dreams', 'pass-dreams', 'pregnant', 'paralysis'].map((k) => ASK.find((a) => a.slug === k)).map((a) => `<a href="${askUrl(a)}"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav></section>
 <section class="wrap how"><h2 class="sec">꿈첩은 이렇게 써요</h2><ol>
 <li><span class="num">1</span><div><b>꿈에 나온 것 하나</b><p>뱀, 이빨, 돌아가신 할머니처럼 가장 또렷했던 것 하나만 적어요.</p></div></li>
 <li><span class="num">2</span><div><b>상황 고르기</b><p>뱀에게 물렸는지, 뱀을 잡았는지에 따라 뜻이 달라요. 장면마다 풀이가 따로 있어요.</p></div></li>
