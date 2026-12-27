@@ -77,6 +77,8 @@
     var same = [n0, n1].map(function (n) { return n.length < 2 ? [] : index.filter(function (it) { return norm(it.t) === n || ((it.l || /^\/ask\//.test(it.u)) && String(it.k || '').replace(it.l ? /^\S+\s/ : /^$/, '').split('꿈').concat(/^\/ask\//.test(it.u) ? [it.k.replace(/\s/g, '').indexOf(n0) >= 0 ? n0 : ''] : []).map(norm).indexOf(n) >= 0); }); }).filter(function (x) { return x.length; })[0];
     var h0 = hits[0] && hits[0].it, own = h0 && (norm(h0.t) === n0 || (!h0.l && (h0.k || '').replace(/\s+/g, '').split('꿈').indexOf(n0) >= 0));
     if (same && !own && !(hits[0] && same.indexOf(hits[0].it) >= 0)) { hits = [{ it: same[0], s: 9 }].concat(hits.filter(function (h) { return h.it !== same[0]; })).slice(0, 12); hits.sure = false; return hits; }   /* 찾는 말과 꼭 같은 장면·궁금증이 있으면 맨 앞에 */
+    var nm = n1.replace(/꿈$/, ''), sy = nm.length > 1 && index.filter(function (it) { return !it.l && /^\/d\//.test(it.u) && names(it).indexOf(nm) >= 0; })[0];
+    if (sy && hits[0] && hits[0].it !== sy) { hits = [{ it: sy, s: 9 }].concat(hits.filter(function (h) { return h.it !== sy; })).slice(0, 12); hits.sure = true; return hits; }   /* '회사 꿈' → 지각이 아니라 직장·회사 */
     var sure = hits.sure;
     if (sure || !norm(q) || (/돌아가신|죽은 ?(분|사람)/.test(q) && hits[0] && /\/ancestor\//.test(hits[0].it.u))) return hits;
     var ws = fixq(q).split(/[\s,.]+/).map(function (w) { return w.replace(/꿈$/, ''); }).filter(Boolean), pick = [];
