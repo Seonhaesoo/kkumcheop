@@ -21,7 +21,14 @@ export const CORE = {
   octopus: '얽힌 일과 알찬 재물', farm: '노력의 결실', birth: '새 일의 탄생', grandparent: '보호와 복', well: '마르지 않는 재물', cigarette: '잠시의 위안', numbers: '눈여겨볼 신호', colors: '감정의 온도',
   lostitem: '소중한 것을 놓칠까 하는 불안', paralysis: '억눌린 압박', spouse: '가장 가까운 관계', toilet: '비우고 내려놓음', elevator: '빠른 지위 변화', gun: '강한 힘과 결정적인 일', ring: '약속과 인연', moving: '새로운 터전',
   flood: '넘치는 감정과 재물', police: '규칙과 보호', painting: '표현과 창조', island: '독립과 고립', foreign: '낯선 세계와 확장', stage: '평가와 주목', contract: '약속의 확정', umbrella: '보호와 준비',
-  surgery: '결단과 치유', birthday: '축하와 새 시작', sheep: '평화와 재물, 인복', stone: '단단한 기반', relatives: '집안에 들어오는 소식'
+  surgery: '결단과 치유', birthday: '축하와 새 시작', sheep: '평화와 재물, 인복', stone: '단단한 기반', relatives: '집안에 들어오는 소식',
+  /* 2026-12-27 새 꿈 */
+  spider: '손님과 재물, 얽힌 인연', centipede: '여러 갈래로 들어오는 재물', cockroach: '오래 묵은 걱정', maggot: '빠르게 불어나는 재물', mosquito: '작고 성가신 일', ant: '부지런히 모은 재물', lizard: '위기를 빠져나가는 재주', dinosaur: '나보다 큰 힘', crow: '전해 오는 소식', owl: '재물과 지혜',
+  eel: '힘과 재물', worm: '땅과 숨은 노력', mantis: '겁 없는 맞수와 빠른 돈', bat: '복과 두 마음', hamster: '작고 귀한 것', goat: '끈기와 실속 있는 재물', giraffe: '높은 뜻과 이름', scorpion: '드러나지 않은 미움', snail: '느려도 멈추지 않는 일과 집', caterpillar: '자라는 중인 재물과 유혹',
+  ginseng: '귀한 재물과 건강', mushroom: '뜻밖의 재물', pepper: '열정과 재물', rice: '살림과 재물', salt: '재물과 액막이', kimchi: '살림과 집안의 정', potato: '땅속에 숨은 재물', watermelon: '속이 꽉 찬 결실', candy: '칭찬과 애정', coffee: '대화와 쉼', noodles: '길게 이어지는 인연', lightning: '갑작스러운 변화', rainbow: '고생 끝의 기쁜 소식',
+  funeral: '마무리와 새 시작', reaper: '끝맺어야 할 일', shaman: '맺힌 것을 푸는 말', zombie: '끝없이 밀려드는 부담', alien: '낯선 사람과 새 세계', firstlove: '그 시절의 나', coworker: '일터에서 못다 한 감정', inlaw: '집안의 기대와 내 자리', twins: '겹치는 좋은 일', beggar: '비운 자리에 들어오는 재물', king: '높은 자리와 권한',
+  kidnap: '끌려다니는 마음', bath: '씻겨 나가는 근심', bald: '흔들리는 자신감과 새 결심', tattoo: '바꾸기 어려운 약속', skeleton: '오래 남는 알맹이',
+  necklace: '인연과 명예', glasses: '판단과 보는 눈', hat: '자리와 신분', blanket: '가정과 휴식', window: '바깥에서 오는 소식', candle: '소원과 희망', needle: '인연과 이어 붙임', chair: '내 자리', doll: '돌봄과 어린 마음', balloon: '부푼 기대', parcel: '기다리던 소식', taxi: '남의 도움으로 가는 길', hotel: '잠시 머무는 자리', bank: '모아 둔 힘과 믿음', amusement: '즐거움과 오르내리는 감정', rooftop: '끝까지 오른 자리', tableware: '먹고사는 자리와 식구', makeup: '남에게 보이고 싶은 모습', beard: '위엄과 책임', fart: '풀리는 답답함과 뿌리', proposal: '새 약속과 제안', trophy: '노력에 대한 인정', wheelchair: '도움받아 나아가는 때'
 };
 /* 먼저 보여 줄 것 — 함께 나왔다고 많이 찾는 것부터. 나머지는 찾기로 */
 export const PICKS = ['snake', 'water', 'chased', 'pig', 'ancestor', 'fire', 'teeth', 'house', 'dog', 'cat', 'baby', 'money', 'blood', 'death', 'sea', 'car', 'crying'];

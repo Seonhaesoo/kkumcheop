@@ -109,6 +109,11 @@ const cUrl = (c) => `/c/${c.slug}/`;
 const catOf = (s) => CATS.find((c) => c.slug === s.cat);
 const q = (s) => s.q || `${s.name}꿈`;
 const bySlug = Object.fromEntries(DREAMS.map((s) => [s.slug, s]));
+/* 2026-12-27 묶음(data/dreams/n27)은 '장면표'를 상징 안에 같이 적었다 — SYMDEEP 자리에 끼운다 */
+for (const s of DREAMS) if (s.deep) SYMDEEP[s.slug] = s.deep;
+/* 전엔 다른 상징의 장면 하나였다가 따로 쪽이 생긴 꿈 — 그 장면 쪽 판정 아래에서 새 쪽으로 보낸다. 제목까지 같은 것은 검색 목록에서 새 쪽만 보여 준다 */
+const HUB = { 'bug/spider': 'spider', 'bug/cockroach': 'cockroach', 'death/funeral': 'funeral', 'crying/funeral': 'funeral', 'grave/coffin': 'funeral', 'ghost/reaper': 'reaper', 'chased/zombie': 'zombie', 'sky/rainbow': 'rainbow', 'storm/lightning': 'lightning', 'storm/thunder': 'lightning', 'pregnancy/twins': 'twins', 'birth/twins': 'twins', 'farm/rice': 'rice', 'naked/bath': 'bath' };
+for (const [k, h] of Object.entries(HUB)) { const [a, b] = k.split('/'); if (!bySlug[a] || !bySlug[a].variants.some((v) => v.slug === b) || !bySlug[h]) throw new Error('HUB 주소 오류: ' + k); }
 
 /* 데이터 검증 */
 {
@@ -221,12 +226,13 @@ const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k
 const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries(EXTRA_VARIANTS_D)].flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
   if (u === '/first-dream/' || u === '/mix/' || NEW_1226.has(u)) return '2026-12-26';
-  const k = u.replace(/^\/d\//, '').replace(/\/$/, '');
+  const k = u.replace(/^\/d\//, '').replace(/\/$/, ''), fs27 = bySlug[k.split('/')[0]];
+  if (u.startsWith('/d/') && fs27 && fs27.fresh) return fs27.fresh;
   if (/^\/(taemong|gilmong|hyungmong)\/$/.test(u)) return '2026-12-26';   /* 그림 버튼·분류 묶음으로 다시 짬 */
   return (SYMDEEP[k] && SYMDEEP[k].date) || (SITDEEP[k] && SITDEEP[k].date) || (DEEP_URLS.has(u) ? DEEP_DATE : CONTENT_DATE);
 };
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: SITE + it.url })) });
-const article = (title, desc, url) => ({ '@context': 'https://schema.org', '@type': 'Article', headline: title, description: desc, datePublished: FIRST_PUBLISHED, dateModified: modOf(url), inLanguage: 'ko', author: { '@type': 'Organization', name: '꿈첩' }, publisher: { '@type': 'Organization', name: '꿈첩' }, mainEntityOfPage: SITE + url });
+const article = (title, desc, url) => ({ '@context': 'https://schema.org', '@type': 'Article', headline: title, description: desc, datePublished: (/^\/d\//.test(url) && bySlug[url.split('/')[2]] || {}).fresh || FIRST_PUBLISHED, dateModified: modOf(url), inLanguage: 'ko', author: { '@type': 'Organization', name: '꿈첩' }, publisher: { '@type': 'Organization', name: '꿈첩' }, mainEntityOfPage: SITE + url });
 
 const urls = [];
 function write(url, html) {
@@ -328,6 +334,7 @@ function variantPage(s, v, i) {
 ${crumbNav([['꿈첩', '/'], [c.name, cUrl(c)], [q(s), sUrl(s)]])}
 <h1>${esc(v.title)}</h1>
 ${verdict(v)}
+${HUB[`${s.slug}/${v.slug}`] ? (() => { const h = bySlug[HUB[`${s.slug}/${v.slug}`]]; return `<a class="more-btn hub" href="${sUrl(h)}">${esc(q(h))} ${h.variants.length}가지 장면 모두 보기</a>`; })() : ''}
 ${near.length ? `
 <section class="near">
 <h2>${esc(q(s))}, 다른 장면</h2>
@@ -645,7 +652,7 @@ function indexJson() {
   const items = [];
   for (const s of DREAMS) {
     items.push({ t: q(s), u: sUrl(s), k: [s.name, ...(s.aliases || [])].join(' '), l: '' });
-    for (const v of s.variants) items.push({ t: v.title, u: vUrl(s, v), k: v.k ? s.name + ' ' + v.k : s.name, l: v.luck });
+    for (const v of s.variants) if (!(HUB[`${s.slug}/${v.slug}`] && v.title === q(bySlug[HUB[`${s.slug}/${v.slug}`]]))) items.push({ t: v.title, u: vUrl(s, v), k: v.k ? s.name + ' ' + v.k : s.name, l: v.luck });
   }
   items.push({ t: '새해 첫 꿈', u: '/first-dream/', k: '새해 첫꿈 새해첫꿈 새해꿈 신년꿈 신년 1월1일꿈 설날꿈', l: '' });   /* 1월 초에 첫 화면에서 이 말로 찾는다 */
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(items));
