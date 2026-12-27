@@ -336,7 +336,7 @@ function variantPage(s, v, i) {
   const line1 = v.summary.match(/^.*?[.?!](?= |$)/)[0].replace(/\.$/, '');
   const heads = (v.title.length <= 14 ? [v.title, ...saySet] : saySet).slice(0, 2);
   const title = isNew ? `${(heads.length ? heads : [v.title]).join('·')} 해몽 — ${line1.length <= 28 ? line1 : VERDICT[v.luck]}` : `${v.title} — ${LUCK[v.luck]}, ${q(s)} 해몽`;
-  const desc = isNew ? `${v.title} 풀이(${LUCK[v.luck]}). ${v.body.split('\n\n')[0].replace(/<[^>]+>/g, '').match(/^.*?[.?!](?= |$)/)[0]}` : `${v.title}은 ${LUCK[v.luck]}${v.luck === 'mixed' ? '(상황에 따라 다름)' : ''}으로 봅니다. ${v.summary}`;
+  const desc = isNew ? `${v.title}, ${{ good: '좋은 꿈으로 봅니다', bad: '조심하라는 뜻으로 봅니다', mixed: '장면 따라 다르게 봅니다' }[v.luck]}. ${v.body.split('\n\n')[0].replace(/<[^>]+>/g, '').match(/^.{45,}?[.?!](?= |$)|^.*$/)[0]}` : `${v.title}은 ${LUCK[v.luck]}${v.luck === 'mixed' ? '(상황에 따라 다름)' : ''}으로 봅니다. ${v.summary}`;
   const sib = s.variants.filter((x) => x !== v).map((x) => vRow(s, x)).join('\n');
   const pv = s.variants[i - 1], nx = s.variants[i + 1];
   const dp = DEEP[`${s.slug}/${v.slug}`], sd = SITDEEP[`${s.slug}/${v.slug}`], sim = similar(s, v);
