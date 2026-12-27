@@ -236,7 +236,7 @@ const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k
 const NEW_1227 = new Set([...[...Object.entries(EXTRA_VARIANTS_E), ...Object.entries(EXTRA_VARIANTS_F)].flatMap(([s, vs]) => [`/d/${s}/`, ...vs.map((v) => `/d/${s}/${v.slug}/`)]), ...CATS.filter((c) => DREAMS.some((s) => s.fresh && s.cat === c.slug)).map((c) => `/c/${c.slug}/`), '/', '/d/', '/taemong/', '/gilmong/', '/hyungmong/']);
 const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries(EXTRA_VARIANTS_D)].flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
-  if (u.startsWith('/ask/')) return '2026-12-27';
+  if (u.startsWith('/ask/')) return '2026-12-28';
   if (u === '/first-dream/' || u === '/mix/' || NEW_1226.has(u)) return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, ''), fs27 = bySlug[k.split('/')[0]];
   if (u.startsWith('/d/') && fs27 && fs27.fresh) return fs27.fresh;
@@ -323,12 +323,15 @@ ${faqBox([
   /* '길몽인가요'(위 콜아웃 luckNote 반복)·'얼마나 믿을 수 있나요'(163장 같은 문장)는 뺐다 — 2026-10-24 감사 */
   ['같은 꿈을 여러 번 꾸면 어떤 뜻인가요?', `대개는 마음에 걸린 일이 아직 안 끝났을 때 같은 꿈을 또 꿉니다. ${esc(s.repeat || '요즘 자꾸 생각나는 사람이나 일이 있는지 떠올려 보세요.')}`],
 ])}
+<p class="note"><a href="/ask/repeat/">같은 꿈을 자꾸 꿀 때</a> · <a href="/ask/tell/">꿈을 말해도 되나요</a> · <a href="/ask/">꿈 궁금증 모두</a></p>
 </section>
 `;
   write(url, shell({ url, title, desc, body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: c.name, url: cUrl(c) }, { name: q(s), url }]), article(title, desc, url)] }));
 }
 
 /* ---------- 상황 페이지 ---------- */
+/* 꿈 궁금증으로 가는 한 줄 — 좋은 꿈은 말해도 되는지, 나쁜 꿈은 악몽·말하기, 갈리는 꿈은 같은 꿈·새벽 꿈 */
+const askLine = (s, v) => { const pick = s.cat === 'person' && !/^(baby|pregnancy)$/.test(s.slug) ? [ASK.find((a) => a.slug === 'person'), ...['tell', 'bad'].map((k) => ASK.find((a) => a.slug === k))] : { good: ['tell', 'valid', 'sell'], bad: ['bad', 'nightmare', 'tell'], mixed: ['repeat', 'nap', 'foresee'] }[v.luck].map((k) => ASK.find((a) => a.slug === k)); return `<section>\n<h2>${{ good: '좋은 꿈을 꿨을 때 많이 묻는 것', bad: '꿈자리가 사나웠을 때', mixed: '꿈을 두고 많이 묻는 것' }[v.luck]}</h2>\n<nav class="ask-g">${pick.map((a) => `<a href="/ask/${a.slug}/"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav>\n</section>`; };
 function variantPage(s, v, i) {
   const url = vUrl(s, v), c = catOf(s);
   /* 12-27 에 새로 낸 쪽만 — 사람들이 치는 말(k 앞의 두 개)을 제목 앞에. 예전 쪽 제목은 네이버 순위가 있어 그대로 둔다 */
@@ -412,6 +415,7 @@ ${simCards(sim)}
 ${relatedGrid(s)}
 </section>
 
+${askLine(s, v)}
 <p class="pn">${pv ? `<a href="${vUrl(s, pv)}">← ${esc(pv.title)}</a>` : '<span></span>'}${nx ? `<a href="${vUrl(s, nx)}">${esc(nx.title)} →</a>` : '<span></span>'}</p>
 `;
   write(url, shell({ url, title, desc, body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: c.name, url: cUrl(c) }, { name: q(s), url: sUrl(s) }, { name: v.title, url }]), article(title, desc, url)] }));
@@ -476,7 +480,7 @@ function taemongPage() {
 <p class="lead">꿈에 무엇이 나왔나요? 누르면 태몽 풀이가 바로 나와요.</p>
 <nav class="hot" aria-label="많이 꾸는 태몽">${hot.map((s) => `<a href="${sUrl(s)}#taemong"><span class="hot-ic">${iconSvg(s)}</span>${esc(s.name.split('·')[0])}</a>`).join('')}</nav>
 <section><h2>태몽이 맞을까요?</h2><ul class="tae-ck"><li>꿈에서 깬 뒤에도 또렷하다</li><li>동물·과일·해처럼 하나가 크게 나왔다</li><li>품에 안기거나 집에 들어왔다</li></ul>
-<p>전통적으로 이런 꿈을 태몽으로 봅니다. 임신 전후에 엄마 아빠뿐 아니라 할머니나 가까운 사람이 대신 꾸기도 해요.</p></section>
+<p>전통적으로 이런 꿈을 태몽으로 봅니다. 임신 전후에 엄마 아빠뿐 아니라 할머니나 가까운 사람이 대신 꾸기도 해요. <a href="/ask/taemong-when/">태몽은 언제 꾸나요?</a> · <a href="/ask/taemong-gender/">아들 태몽, 딸 태몽</a></p></section>
 <section><h2>태몽 ${list.length}가지</h2>${jumpChips(groups)}</section>
 ${groups.map((g) => `<section id="k-${g.c.slug}" class="kg"><h2>${esc(g.c.name)} <small>${g.n}</small></h2><ul class="tl">${g.list.map((s) => `<li><a href="${sUrl(s)}#taemong"><span class="hot-ic">${iconSvg(s)}</span><span><b>${esc(s.name)} 태몽</b><small>${firstSentence(s.taemong)}</small></span></a></li>`).join('')}</ul></section>`).join('\n')}
 <p class="callout">태몽으로 아들·딸을 가리는 것은 속설이며 과학적 근거는 없습니다. 출산예정일과 임신 주수는 <a href="https://bodyzip.com/due-date/">바디집</a>에서 계산할 수 있고, 아이가 태어나면 <a href="${SAENGIL}/">생일첩</a>에서 생년월일로 띠·별자리·일주를, <a href="${SAJU}/">사주첩</a>에서 사주를 볼 수 있습니다.</p>
@@ -530,7 +534,7 @@ ${homeToday()}
 <nav class="hot" aria-label="새로 들어온 꿈">${NEWS.map((s) => `<a href="${sUrl(s)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(kkum(s.name.split('·')[0]))}</a>`).join('')}</nav></section>
 <div class="wrap home-cp">${dynBanner('kkumcheop')}</div>
 <section class="wrap askin"><div class="sec-row"><h2 class="sec">이런 것도 궁금하시죠?</h2><a href="/ask/">모두 보기 →</a></div>
-<nav class="ask-g" aria-label="꿈 궁금증">${ASK.slice(0, 6).map((a) => `<a href="${askUrl(a)}"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav></section>
+<nav class="ask-g" aria-label="꿈 궁금증">${['person', 'valid', 'tell', 'nightmare', 'paralysis', 'taemong-gender'].map((k) => ASK.find((a) => a.slug === k)).map((a) => `<a href="${askUrl(a)}"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav></section>
 <section class="wrap how"><h2 class="sec">꿈첩은 이렇게 써요</h2><ol>
 <li><span class="num">1</span><div><b>꿈에 나온 것 하나</b><p>뱀, 이빨, 돌아가신 할머니처럼 가장 또렷했던 것 하나만 적어요.</p></div></li>
 <li><span class="num">2</span><div><b>상황 고르기</b><p>뱀에게 물렸는지, 뱀을 잡았는지에 따라 뜻이 달라요. 장면마다 풀이가 따로 있어요.</p></div></li>
@@ -636,12 +640,12 @@ ${pick(['death/me', 'poop/step', 'snake/bite', 'blood/bleed'])}
 </section>
 <section>
 <h2>마음에 걸리는 꿈을 꿨다면</h2>
-<p>한 해가 나쁘다는 뜻이 아니에요. 요즘 무엇이 신경 쓰였는지 돌아보면 충분해요.</p>
+<p>꿈 하나로 한 해가 정해지지는 않아요. 자꾸 무서운 꿈을 꾸신다면 <a href="/ask/nightmare/">악몽 안 꾸는 법</a>도 읽어 보세요.</p>
 ${pick(['teeth/fall', 'chased/stranger', 'falling/height'])}
 </section>
 <section>
 <h2>언제 꾼 꿈이 첫 꿈인가요?</h2>
-<p>딱 정해진 답은 없어요. 1월 1일 밤에 꾼 꿈으로 치는 분도 있고, 설날(2027년 2월 7일) 밤 꿈으로 치는 분도 있어요. 마음에 남는 쪽으로 보세요.</p>
+<p>딱 정해진 답은 없어요. 1월 1일 밤에 꾼 꿈으로 치는 분도 있고, 설날(2027년 2월 7일) 밤 꿈으로 치는 분도 있어요. 마음에 남는 쪽으로 보세요. 좋은 꿈을 꿨는데 <a href="/ask/tell/">남에게 말해도 되는지</a>, <a href="/ask/valid/">언제까지 가는지</a>도 많이들 물으세요.</p>
 </section>
 <section>
 <h2>일본에서는 후지산, 매, 가지</h2>
@@ -678,7 +682,7 @@ ${askList(others)}
 </section>
 ${a.src ? `<p class="note">참고: ${a.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>` : ''}
 `;
-    write(url, shell({ url, title: a.title, desc: `${a.a} ${a.p[0][1].split('\n\n')[0]}`.match(/^.{70,}?[.?!](?= |$)|^.*$/)[0], body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: '꿈 궁금증', url: '/ask/' }, { name: a.name, url }]), { ...article(a.title, a.a, url), datePublished: '2026-12-27' }] }));
+    write(url, shell({ url, title: a.title, desc: `${a.a} ${a.p[0][1].split('\n\n')[0]}`.match(/^.{70,}?[.?!](?= |$)|^.*$/)[0], body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: '꿈 궁금증', url: '/ask/' }, { name: a.name, url }]), { ...article(a.title, a.a, url), datePublished: '2026-12-28' }] }));
   });
   const title = '꿈 궁금증 — 꿈 유효기간, 꿈 파는 법, 악몽 안 꾸는 법', desc = `좋은 꿈은 언제까지 갈까, 말하면 효력이 없어질까, 낮잠 꿈은 개꿈일까. 꿈을 두고 많이 묻는 ${ASK.length}가지에 짧게 답했어요.`;
   write('/ask/', shell({ url: '/ask/', title, desc, body: `
