@@ -46,8 +46,37 @@
     if (!i && b && /(^|[^내제])[이가]/.test(x.split(/주[는고거셨시신었며면]|줬|준|건네/)[0].replace(/[이가](?=[나락])/g, ''))) a = true;   /* '할머니가 음식을 주는' 꿈은 내가 받는 꿈이기도 하다 */
     return a === b ? (a ? 2 : 0) : a ? 1 : -1;
   }
-  /* 말이 딱 맞을 때만 sure. 아니면 엔터를 눌러도 바로 넘어가지 않고 목록에서 고르게 한다 */
+  /* 2026-12-27 '지네 꿈 로또 번호'·'벼에 관한 꿈'처럼 뒤에 붙는 말을 떼고, 찾은 첫 줄에 친 이름이 없으면 그 이름의 꿈을 앞에 놓는다
+   * ('하얀 소' → 소금, '검은 물' → 물고기, '큰 꽃게' → 꽃, '새 우산' → 새 로 가던 것) */
+  function tidy(s) {
+    var x = String(s || '').replace(/^\s*꿈\s*에(?:서)?\s+/, ''), y = x.replace(/(꿈)\s*(?:로또|복권|태몽|상징|해석|의미|길몽|흉몽|번호|풀이|해몽|유효\s*기간|자주|꾸는|반복|색깔).*$/, '$1').replace(/\s*에\s*(?:관한|대한)\s*/, ' ');
+    return norm(y) ? y : x;
+  }
+  function names(it) { return it.nm || (it.nm = String(it.t).replace(/\(.*?\)/g, '').replace(/꿈$/, '').split('·').map(norm).filter(Boolean)); }
   function find(qs) {
+    var q = tidy(qs), hits = find3(q), sure = hits.sure;
+    if (sure || !norm(q) || (/돌아가신|죽은 ?(분|사람)/.test(q) && hits[0] && /\/ancestor\//.test(hits[0].it.u))) return hits;
+    var ws = fixq(q).split(/[\s,.]+/).map(function (w) { return w.replace(/꿈$/, ''); }).filter(Boolean), pick = [];
+    ws = ws.filter(function (w, i) { return !(w === '새' && ws[i + 1] && !/[는은한]$/.test(ws[i + 1])); });
+    ws.forEach(function (w) {
+      var f = [w]; if (w.length > 1 && /[이가을를은는의과와도]$/.test(w)) f.push(w.slice(0, -1));
+      f.some(function (x) {
+        var s = index.filter(function (it) { return !it.l && (names(it).indexOf(x) >= 0 || (x.length > 1 && (it.k + '').split(/[,]|꿈 /).map(norm).indexOf(x) >= 0)); }).sort(function (a, b) { return (names(b).indexOf(x) >= 0) - (names(a).indexOf(x) >= 0); });
+        if (!s.length && x.length > 1 && !SKIP[x]) s = index.filter(function (it) { return it.l && String(it.k || '').split('꿈').map(norm).indexOf(x) >= 0; });
+        if (s.length) pick.push([x, s]); return s.length;
+      });
+    });
+    if (!pick.length) return hits;
+    function mine(it) { return pick.some(function (p) { return p[1].some(function (s) { return it.u.indexOf(s.u) === 0; }) || (p[0].length > 1 ? norm(it.t).replace(p[0] === '파리' ? /해파리/g : /$^/, '').indexOf(p[0]) >= 0 : new RegExp('(^|[\\s·,])' + p[0] + '([이가을를은는에의과와랑]|$|[\\s·,])').test(it.t)); }); }
+    if (hits[0] && mine(hits[0].it)) return hits;
+    var top = hits.filter(function (h) { return mine(h.it); }).slice(0, 3), seen = {};
+    if (!top.some(function (h) { return !h.it.l; })) top[names(pick[0][1][0]).indexOf(pick[0][0]) >= 0 ? 'unshift' : 'push']({ it: pick[0][1][0], s: 1 });
+    hits = top.concat(hits).filter(function (h) { return seen[h.it.u] ? false : (seen[h.it.u] = 1); }).slice(0, 12);
+    hits.sure = false;
+    return hits;
+  }
+  /* 말이 딱 맞을 때만 sure. 아니면 엔터를 눌러도 바로 넘어가지 않고 목록에서 고르게 한다 */
+  function find3(qs) {
     var q = fixq(qs), nq = norm(q), hits = find9(qs), clash = {}, vague = /주었/.test(nq);   /* '돈 주었어요'는 준 것인지 주운 것인지 모른다 */
     if (!nq) return hits;
     if (vague) { var up = find9(q.replace(/주었/g, '주웠')).slice(0, 1).filter(function (h) { return !hits[0] || h.it !== hits[0].it; }); hits = hits.slice(0, 1).concat(up, hits.slice(1).filter(function (h) { return !up[0] || h.it !== up[0].it; })); }

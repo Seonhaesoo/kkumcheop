@@ -37,7 +37,7 @@ import { EXTRA_VARIANTS_B } from './extra-1212b.mjs';
 import { EXTRA_VARIANTS_C } from './extra-1226.mjs';
 import { EXTRA_VARIANTS_D } from './extra-1226b.mjs';
 import { EXTRA_VARIANTS_E, MORE_K } from './extra-1227.mjs';
-import { EXTRA_VARIANTS_F } from './extra-1227b.mjs';
+import { EXTRA_VARIANTS_F, MORE_K2 } from './extra-1227b.mjs';
 
 export const CATS = [
   { slug: 'animal', name: '동물', desc: '뱀·돼지·개·호랑이·용처럼 꿈에 나오는 동물의 뜻. 동물 꿈은 재물과 인연, 본능의 상징으로 가장 자주 묻는 꿈입니다.' },
@@ -58,4 +58,4 @@ export const DREAMS = [...animals, ...bodyMoney, ...spiritLovePerson, ...actionN
   ...n27animals, ...n27animals2, ...n27food, ...n27people, ...n27things];   /* n27 = 2026-12-27 이름으로 찾는데 쪽이 없던 꿈 */
 /* 2026-12-12 상황 보강 3차(extra-1212.mjs) — 기존 상징 뒤에 상황을 붙인다 */
 for (const s of DREAMS) for (const X of [EXTRA_VARIANTS, EXTRA_VARIANTS_B, EXTRA_VARIANTS_C, EXTRA_VARIANTS_D, EXTRA_VARIANTS_E, EXTRA_VARIANTS_F]) if (X[s.slug]) s.variants.push(...X[s.slug]);
-for (const [k, w] of Object.entries(MORE_K)) { const [a, b] = k.split('/'), v = DREAMS.find((s) => s.slug === a).variants.find((x) => x.slug === b); v.k = ((v.k || '') + ' ' + w).trim(); }
+for (const [k, w] of [...Object.entries(MORE_K), ...Object.entries(MORE_K2)]) { const [a, b] = k.split('/'), v = DREAMS.find((s) => s.slug === a).variants.find((x) => x.slug === b); v.k = ((v.k || '') + ' ' + w).trim(); }
