@@ -55,16 +55,21 @@
   function names(it) { return it.nm || (it.nm = String(it.t).replace(/\(.*?\)/g, '').replace(/꿈$/, '').split('·').map(norm).filter(Boolean)); }
   function tmOf(qs) {
     if (!/태몽/.test(qs)) return null;
-    var whole = norm(qs), ws = String(qs).replace(/태몽|해몽|풀이|성별|꿈/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return [w, w.replace(/[이가을를은는의과와도]$/, '')]; }), best = null, bs = 0;
+    var whole = norm(qs), ws = String(qs).replace(/태몽|해몽|풀이|성별|꿈/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return [w, w.replace(/[이가을를은는의과와도]$/, '')]; }), best = null, bs = 0; if (!ws.length) return null;
     tms.forEach(function (it) {
-      var sc = String(it.k).split('꿈').map(norm).indexOf(whole) >= 0 ? 50 : 0;
+      var sc = whole && String(it.k).split('꿈').map(norm).indexOf(whole) >= 0 ? 50 : 0;
       it.t.replace(/ 태몽$/, '').split('·').forEach(function (n) { n = n.trim().split(' ').pop(); ws.forEach(function (w) { if (w[0] === n || w[1] === n) sc += 10 + n.length; else if (n.length > 1 && w[0].indexOf(n) >= 0) sc += 4 + n.length; }); });
       if (sc > bs) { bs = sc; best = it; }
     });
     return best;
   }
   function find(qs) {
-    var tm = tmOf(qs); if (!tm) return find4(qs);
+    var tm = tmOf(qs);
+    if (!tm) {
+      if (!/태몽/.test(qs)) return find4(qs);
+      if (/^\s*태몽\s*(꿈|해몽|풀이|종류|뜻|해석|모음|목록)?\s*$/.test(qs)) { var a = [{ it: { t: '태몽 모음', u: '/taemong/', k: '태몽', l: '' }, s: 99 }].concat(find4(qs)); a.sure = true; return a; }
+      return /아들|딸|성별|언제|시기|종류|없는|대신|여러|유산|이유|말해|말하/.test(qs) ? find4(qs) : find4(String(qs).replace(/태몽/g, '꿈'));
+    }
     var h = find4(String(qs).replace(/태몽/g, '꿈')); h = [{ it: tm, s: 99 }].concat(h).slice(0, 12); h.sure = true; return h;
   }
   function find4(qs) {

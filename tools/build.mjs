@@ -473,12 +473,13 @@ const firstSentence = (t) => {
   return m ? m[0] : s;
 };
 const tmIcon = (t) => iconSvg({ slug: ICONS['tm-' + t.slug] ? 'tm-' + t.slug : t.sym, cat: bySlug[t.sym].cat });
+const L8 = ['snake', 'peach', 'carp', 'goldring', 'sun', 'tiger', 'baby', 'dragon', 'chili', 'turtle'];
 const tmBtns = (a) => `<nav class="hot tm-hot">${a.map((t) => `<a href="${tmUrl(t)}"><span class="hot-ic">${tmIcon(t)}</span>${esc(t.name)}</a>`).join('')}</nav>`;
 /* 태몽 하나마다 한 쪽 (data/taemong) */
 function taemongPages() {
   TAEMONG.forEach((t) => {
     const url = tmUrl(t), s = bySlug[t.sym]; if (!s) throw new Error('태몽: 없는 상징 ' + t.sym);
-    const g = TM_GROUPS.find((x) => x[1].includes(t.slug)), mates = g[1].filter((k) => k !== t.slug).map((k) => TAEMONG.find((x) => x.slug === k)), more = TAEMONG.filter((x) => !g[1].includes(x.slug) && ['snake', 'peach', 'carp', 'tiger', 'goldring', 'sun', 'baby', 'dragon'].includes(x.slug)).slice(0, 8 - mates.length % 4 - (mates.length > 4 ? 4 : 0));
+    const g = TM_GROUPS.find((x) => x[1].includes(t.slug)), at = g[1].indexOf(t.slug), pick = (k) => TAEMONG.find((x) => x.slug === k), mates = [...g[1].slice(at + 1), ...g[1].slice(0, at)].slice(0, 7).map(pick), more = L8.filter((k) => !g[1].includes(k)).slice(0, 12 - mates.length).map(pick);
     const body = `
 ${crumbNav([['꿈첩', '/'], ['태몽', '/taemong/']])}
 <h1>${esc(t.title.split(' — ')[0])}</h1>
