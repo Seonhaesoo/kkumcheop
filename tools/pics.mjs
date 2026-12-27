@@ -311,6 +311,41 @@ const BADGES = [
 const TINTS = [[/흰|하얀|백(색)?/, '#FFFFFF'], [/검은|까만|시커먼/, '#3A332C'], [/누런|황금|금빛|노란/, '#F7D774'], [/빨간|붉은/, '#F4A39B'], [/파란|푸른/, '#A9CDEE'], [/초록|녹색/, '#B6DDB9']];
 
 const svg = (inner, size, cls = '') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+/* 2026-12-28 새 꿈 그림 */
+Object.assign(ICONS, {
+  vegetable: P('M12 21c-5 0-8-3-8-7 0-2 1-3 2-3.5C5.5 7 8 4.5 10 5c.5-1.5 3.5-1.5 4 0 2-.5 4.5 2 4 5.5 1 .5 2 1.5 2 3.5 0 4-3 7-8 7z', col('#B6DDB9')) + P('M12 20V9M12 15l-4-3M12 15l4-3'),
+  pumpkin: E(12, 14, 9, 6.5, col('#F2B266')) + E(12, 14, 4, 6.5, col('#F2B266')) + P('M12 7.5c0-2 1-3.5 3-4'),
+  garlic: P('M12 4c.5 3 6.5 5 6.5 10.5 0 3.5-2.5 6-6.5 6s-6.5-2.5-6.5-6C5.5 9 11.5 7 12 4z', WHITE) + P('M12 8c-3 4-3 9 0 12.5M12 8c3 4 3 9 0 12.5'),
+  chickenpizza: P('M3 6c6-3 12-3 18 0l-9 15z', col('#F7D774')) + P('M3 6c6-3 12-3 18 0', ' stroke-width="3"') + C(10, 10, 1.4, col('#D9534A')) + C(14, 11, 1.4, col('#D9534A')) + C(12, 15, 1.2, col('#D9534A')),
+  gimbap: C(12, 12, 8.5, col('#3A332C')) + C(12, 12, 6.3, WHITE) + C(10.3, 10.5, 1.6, col('#F7D774')) + C(13.8, 10.8, 1.5, col('#F2B266')) + C(12, 13.9, 1.6, col('#7DBB82')),
+  court: P('M12 3v17M7 20.5h10M5 7h14M5 7l-3 6.5h6zM19 7l-3 6.5h6z') + P('M2 13.5a3 3 0 0 0 6 0zM16 13.5a3 3 0 0 0 6 0z', col('#F7D774')),
+  nephew: C(8, 7, 3) + P('M2.5 20c.5-4.5 2.5-7 5.5-7 2 0 3.5 1 4.5 3') + C(17, 12.5, 2.2, col('#FBE8D2')) + P('M13 20.5c.3-3 1.8-4.5 4-4.5s3.7 1.5 4 4.5'),
+  restaurant: P('M4 10v10.5h16V10') + P('M3 4h18l1 5c-1.5 2-4 2-5 0-1.5 2-4 2-5 0-1.5 2-4 2-5 0-1 2-3.5 2-5 0z', col('#F4A39B')) + P('M10 20.5V14h4v6.5'),
+  idcard: P('M3 5.5h18v13H3z', WHITE) + C(8, 10.8, 2) + P('M5 16c.5-2 1.5-2.8 3-2.8s2.5.8 3 2.8M14 9.5h4.5M14 12.5h4.5M14 15.5h3'),
+  camera: P('M3 8h4l1.5-2.5h7L17 8h4v11H3z', WHITE) + C(12, 13.3, 3.6, col('#A9CDEE')) + C(18.5, 10.5, .6, DOT),
+  truck: P('M2 6h12v10.5H2z', col('#A9CDEE')) + P('M14 9.5h4l3.5 3.5v3.5H14z', WHITE) + C(6.5, 17.5, 2, WHITE) + C(17.5, 17.5, 2, WHITE),
+  helicopter: P('M4 4.5h14M11 4.5V8') + P('M6 12c0-2.5 2-4 5-4s5.5 2 5.5 5-2 4-5 4-5.5-2-5.5-5z', col('#A9CDEE')) + P('M16 11l5.5-1.5M21.5 7v5M5 20.5h12M8.5 17v3.5M13.5 17v3.5'),
+  instrument: P('M3 5h18v14H3z', WHITE) + P('M7.5 13v6M12 13v6M16.5 13v6') + P('M6.3 5h2.400v8H6.3zM10.8 5h2.400v8h-2.400zM15.3 5h2.400v8h-2.400z', ' fill="#3A332C"'),
+  ladder: P('M7 2.5v19M17 2.5v19M7 6h10M7 10h10M7 14h10M7 18h10'),
+  arrow: P('M7 3c8 2 12 8 12 14', ' stroke-width="2.4"') + P('M7 3l12 14', ' stroke-width="1"') + P('M4 20L17.5 6.5M17.5 6.5l-4 .5M17.5 6.5l-.5 4M4 20l.5-3M4 20l3-.5'),
+});
+Object.assign(ICONS, {
+  phoenix: P('M12 13c-3-5-6-6-10-6 1 5 4 9 10 9s9-4 10-9c-4 0-7 1-10 6z', col('#F2B266')) + C(12, 7.5, 2.2, col('#F2B266')) + P('M12 5.3V2.5M10.5 5.5L9.5 3.5M13.5 5.5l1-2M12 16v5.5M10 15.8L7.5 21M14 15.8l2.5 5.2'),
+  goblin: C(12, 13, 7.5, col('#7DBB82')) + P('M7.5 7.2L6 2.5l4 3.2M16.5 7.2L18 2.5l-4 3.2', WHITE) + C(9.3, 11.8, .9, DOT) + C(14.7, 11.8, .9, DOT) + P('M8.5 15.5c2 2 5 2 7 0M10 16.5v1.3M14 16.5v1.3'),
+  mermaid: C(9, 5, 2.5) + P('M7 9c3-1 5 0 5.5 3 .5 3 2.5 4.5 5 4.5 0 2-2 3-4 3-4 0-6-3-6.5-10.5z', col('#A9CDEE')) + P('M17.5 16.5l3.5-2.5v6z', col('#A9CDEE')),
+  sansin: C(10, 6, 2.8) + P('M8 8c.3 3 1 5 2 6 1-1 1.7-3 2-6', WHITE) + P('M5 21c0-6 1-9 3-11M15 21c0-6-1-9-3-11M5 21h10M19 4v17M19 4c-1.5-1.5-3 0-2 1.5'),
+  curse: P('M6 3h12v18H6z', col('#F7D774')) + P('M9 7h6M12 7v4M9 11h6M9.5 14.5l5 3M14.5 14.5l-5 3', ' stroke="#D9534A"'),
+  lying: C(10, 12, 7.5, WHITE) + C(8, 10.5, .9, DOT) + P('M12 11.8l9.5-1.3M8 15.8h4'),
+  betrayed: P('M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z', col('#F4A39B')) + P('M12 7.6l-2 3.4 3.5 2.5-2 3'),
+  homework: P('M4 4h12v17H4z', WHITE) + P('M7 8h6M7 11.5h6M7 15h3') + P('M20.5 7.5l-7 9-1 3 2.8-1.5 7-9z', col('#F7D774')),
+  companyparty: P('M4 8h9v12H4zM13 11h3.5v6H13', col('#F7D774')) + P('M4 8c0-3 2-3 3-3s1-1.5 3-1.5S13 5 13 8z', WHITE) + P('M20 5v4M18.5 7h3'),
+  festival: P('M2 5c6 3 14 3 20 0') + P('M4 6l1 5.5 3.5-4zM10 7.3l2 5 2-5zM15.5 7.5l3.5 4 1-5.5z', col('#F4A39B')) + P('M6 21l3-6M18 21l-3-6M12 21v-5'),
+  illness: P('M10 4a2 2 0 0 1 4 0v9.5a4.5 4.5 0 1 1-4 0z', WHITE) + C(12, 17.3, 2.2, col('#D9534A')) + P('M12 15V8', ' stroke="#D9534A"'),
+  paralyzed: P('M2.5 12c5-6.5 14-6.5 19 0-5 6.5-14 6.5-19 0z', WHITE) + C(12, 12, 2.8) + P('M4 20L20 4'),
+  plasticsurgery: C(12, 12, 8.5, col('#FBE8D2')) + P('M7 10.8c1-1 2.5-1 3.5 0M13.5 10.8c1-1 2.5-1 3.5 0M7 8.8c1-1 2.5-1 3.5 0M13.5 8.8c1-1 2.5-1 3.5 0M9 15.5c2 1.5 4 1.5 6 0'),
+  martial: P('M7 4l5 5 5-5 3 3v14H4V7z', WHITE) + P('M12 9v12') + P('M4 14.5h16', ' stroke-width="3"') + P('M12 15l-2.5 4.5M12 15l2.5 4.5'),
+  collapse: P('M4 21V6l5-2v5l2 2-2 2 1 8zM13 21l-1-6 2-2-1-3 7 2v9z', col('#DCD2C1')) + P('M2 21h20M15.5 4l1.5 1M19 6.5l1.5-.5M6.5 9v.1M6.5 13v.1M16.5 15.5v.1'),
+});
 export const iconOf = (s) => ICONS[s.slug] || CAT_ICONS[s.cat] || CAT_ICONS.object;
 export const hasOwnIcon = (s) => !!ICONS[s.slug];
 /* 상징 그림 하나(첫 화면 '많이 찾는 꿈' 등) */

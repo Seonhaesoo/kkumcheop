@@ -28,7 +28,14 @@ export const CORE = {
   ginseng: '귀한 재물과 건강', mushroom: '뜻밖의 재물', pepper: '열정과 재물', rice: '살림과 재물', salt: '재물과 액막이', kimchi: '살림과 집안의 정', potato: '땅속에 숨은 재물', watermelon: '속이 꽉 찬 결실', candy: '칭찬과 애정', coffee: '대화와 쉼', noodles: '길게 이어지는 인연', lightning: '갑작스러운 변화', rainbow: '고생 끝의 기쁜 소식',
   funeral: '마무리와 새 시작', reaper: '끝맺어야 할 일', shaman: '맺힌 것을 푸는 말', zombie: '끝없이 밀려드는 부담', alien: '낯선 사람과 새 세계', firstlove: '그 시절의 나', coworker: '일터에서 못다 한 감정', inlaw: '집안의 기대와 내 자리', twins: '겹치는 좋은 일', beggar: '비운 자리에 들어오는 재물', king: '높은 자리와 권한',
   kidnap: '끌려다니는 마음', bath: '씻겨 나가는 근심', bald: '흔들리는 자신감과 새 결심', tattoo: '바꾸기 어려운 약속', skeleton: '오래 남는 알맹이',
-  necklace: '인연과 명예', glasses: '판단과 보는 눈', hat: '자리와 신분', blanket: '가정과 휴식', window: '바깥에서 오는 소식', candle: '소원과 희망', needle: '인연과 이어 붙임', chair: '내 자리', doll: '돌봄과 어린 마음', balloon: '부푼 기대', parcel: '기다리던 소식', taxi: '남의 도움으로 가는 길', hotel: '잠시 머무는 자리', bank: '모아 둔 힘과 믿음', amusement: '즐거움과 오르내리는 감정', rooftop: '끝까지 오른 자리', tableware: '먹고사는 자리와 식구', makeup: '남에게 보이고 싶은 모습', beard: '위엄과 책임', fart: '풀리는 답답함과 뿌리', proposal: '새 약속과 제안', trophy: '노력에 대한 인정', wheelchair: '도움받아 나아가는 때'
+  necklace: '인연과 명예', glasses: '판단과 보는 눈', hat: '자리와 신분', blanket: '가정과 휴식', window: '바깥에서 오는 소식', candle: '소원과 희망', needle: '인연과 이어 붙임', chair: '내 자리', doll: '돌봄과 어린 마음', balloon: '부푼 기대', parcel: '기다리던 소식', taxi: '남의 도움으로 가는 길', hotel: '잠시 머무는 자리', bank: '모아 둔 힘과 믿음', amusement: '즐거움과 오르내리는 감정', rooftop: '끝까지 오른 자리', tableware: '먹고사는 자리와 식구', makeup: '남에게 보이고 싶은 모습', beard: '위엄과 책임', fart: '풀리는 답답함과 뿌리', proposal: '새 약속과 제안', trophy: '노력에 대한 인정', wheelchair: '도움받아 나아가는 때',
+  /* 2026-12-28 새 꿈 */
+  vegetable: '싱싱한 살림과 수확', pumpkin: '굴러 들어오는 재물', garlic: '껍질 속에 든 실속', chickenpizza: '여럿이 나누는 즐거움', gimbap: '돌돌 말린 알찬 몫',
+  court: '옳고 그름을 가리는 일', nephew: '집안의 새 소식과 기대', restaurant: '대접과 바쁜 벌이', idcard: '나를 증명하는 일', camera: '남겨 두고 싶은 순간',
+  truck: '한꺼번에 옮기는 큰일', helicopter: '막힌 길을 넘는 힘', instrument: '속마음을 전하는 재주', ladder: '위로 오르는 길과 도움', arrow: '한곳을 겨눈 목표',
+//28b phoenix: '귀한 인연과 큰 이름', goblin: '뜻밖의 행운과 덩치 큰 걱정', mermaid: '닿기 어려운 바람', sansin: '어른의 도움과 가르침', curse: '마음에 박힌 말',
+//28b lying: '숨겨 둔 말', betrayed: '기대와 서운함', homework: '미뤄 둔 일', companyparty: '일터의 사람과 피로', festival: '사람이 모이는 기쁨',
+//28b illness: '돌봐 달라는 몸과 마음', paralyzed: '뜻대로 안 되는 답답함', plasticsurgery: '달라지고 싶은 마음', martial: '맞붙어 보는 힘', collapse: '흔들리는 기반',
 };
 /* 먼저 보여 줄 것 — 함께 나왔다고 많이 찾는 것부터. 나머지는 찾기로 */
 export const PICKS = ['snake', 'water', 'chased', 'pig', 'ancestor', 'fire', 'teeth', 'house', 'dog', 'cat', 'baby', 'money', 'blood', 'death', 'sea', 'car', 'crying'];
