@@ -3,12 +3,12 @@
 (function () {
   'use strict';
   var forms = document.querySelectorAll('form.search');
-  var index = null, loading = null;
+  var index = null, loading = null, tms = [];   /* tms: 태몽 쪽. '태몽'을 같이 쳤을 때만 앞에 세운다 */
   var LUCK = { good: '길몽', bad: '흉몽', mixed: '반반' };
   function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, '').replace(/꿈$/, ''); }
   function load() {
     if (index || loading) return loading || Promise.resolve(index);
-    loading = fetch('/index.json').then(function (r) { return r.json(); }).then(function (j) { index = j; return j; }).catch(function () { index = []; return index; });
+    loading = fetch('/index.json').then(function (r) { return r.json(); }).then(function (j) { tms = j.filter(function (it) { return /^\/taemong\/./.test(it.u); }); index = j.filter(function (it) { return tms.indexOf(it) < 0; }); return index; }).catch(function () { index = []; return index; });
     return loading;
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -53,7 +53,21 @@
     return norm(y) ? y : x;
   }
   function names(it) { return it.nm || (it.nm = String(it.t).replace(/\(.*?\)/g, '').replace(/꿈$/, '').split('·').map(norm).filter(Boolean)); }
+  function tmOf(qs) {
+    if (!/태몽/.test(qs)) return null;
+    var whole = norm(qs), ws = String(qs).replace(/태몽|해몽|풀이|성별|꿈/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return [w, w.replace(/[이가을를은는의과와도]$/, '')]; }), best = null, bs = 0;
+    tms.forEach(function (it) {
+      var sc = String(it.k).split('꿈').map(norm).indexOf(whole) >= 0 ? 50 : 0;
+      it.t.replace(/ 태몽$/, '').split('·').forEach(function (n) { n = n.trim().split(' ').pop(); ws.forEach(function (w) { if (w[0] === n || w[1] === n) sc += 10 + n.length; else if (n.length > 1 && w[0].indexOf(n) >= 0) sc += 4 + n.length; }); });
+      if (sc > bs) { bs = sc; best = it; }
+    });
+    return best;
+  }
   function find(qs) {
+    var tm = tmOf(qs); if (!tm) return find4(qs);
+    var h = find4(String(qs).replace(/태몽/g, '꿈')); h = [{ it: tm, s: 99 }].concat(h).slice(0, 12); h.sure = true; return h;
+  }
+  function find4(qs) {
     var q = tidy(qs), hits = find3(q), n0 = norm(qs), n1 = norm(q);
     var same = [n0, n1].map(function (n) { return n.length < 2 ? [] : index.filter(function (it) { return norm(it.t) === n || ((it.l || /^\/ask\//.test(it.u)) && String(it.k || '').replace(it.l ? /^\S+\s/ : /^$/, '').split('꿈').concat(/^\/ask\//.test(it.u) ? [it.k.replace(/\s/g, '').indexOf(n0) >= 0 ? n0 : ''] : []).map(norm).indexOf(n) >= 0); }); }).filter(function (x) { return x.length; })[0];
     var h0 = hits[0] && hits[0].it, own = h0 && (norm(h0.t) === n0 || (!h0.l && (h0.k || '').replace(/\s+/g, '').split('꿈').indexOf(n0) >= 0));

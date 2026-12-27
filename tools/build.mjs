@@ -18,10 +18,11 @@ import { EXTRA_VARIANTS_F } from '../data/dreams/extra-1227b.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
 import { ASK } from '../data/ask.mjs';
+import { TAEMONG, TM_GROUPS, tmUrl } from '../data/taemong/index.mjs';
 import { SITDEEP_1227 } from '../data/sitdeep-1227.mjs';
 import { SYMDEEP_1227 } from '../data/symdeep-1227.mjs';
 import { SYMDEEP_1227B } from '../data/symdeep-1227b.mjs';
-import { variantPic, heroPic, iconSvg } from './pics.mjs';
+import { ICONS, variantPic, heroPic, iconSvg } from './pics.mjs';
 import { CORE, PICKS } from '../data/mix.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -238,7 +239,7 @@ const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k
 const NEW_1227 = new Set([...[...Object.entries(EXTRA_VARIANTS_E), ...Object.entries(EXTRA_VARIANTS_F)].flatMap(([s, vs]) => [`/d/${s}/`, ...vs.map((v) => `/d/${s}/${v.slug}/`)]), ...CATS.filter((c) => DREAMS.some((s) => s.fresh && s.cat === c.slug)).map((c) => `/c/${c.slug}/`), '/', '/d/', '/taemong/', '/gilmong/', '/hyungmong/']);
 const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries(EXTRA_VARIANTS_D)].flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
-  if (u.startsWith('/ask/')) return '2026-12-28';
+  if (u.startsWith('/ask/') || u.startsWith('/taemong/')) return '2026-12-28';
   if (u === '/first-dream/' || u === '/mix/' || NEW_1226.has(u)) return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, ''), fs27 = bySlug[k.split('/')[0]];
   if (u.startsWith('/d/') && fs27 && fs27.fresh) return fs27.fresh;
@@ -305,7 +306,7 @@ ${s.psych ? `<h3>심리적으로 읽으면</h3>${paras(s.psych)}` : ''}
 <p class="callout">${esc(s.luckNote)}</p>
 </section>
 
-${s.taemong ? `<section id="taemong"><h2>${esc(s.name)} 태몽</h2>${paras(s.taemong)}<p class="note">태몽은 아기의 생년월일이 정해진 뒤 <a href="${SAENGIL}/">생일첩</a>에서 띠·별자리·일주와 함께 보면 더 재미있습니다.</p>${coupangBox()}</section>` : ''}
+${s.taemong ? `<section id="taemong"><h2>${esc(s.name)} 태몽</h2>${paras(s.taemong)}${((a) => a.length ? `<p class="tm-ln">${a.map((t) => `<a class="more-btn" href="${tmUrl(t)}">${esc(t.name)} 태몽 자세히</a>`).join('')}</p>` : '')(TAEMONG.filter((t) => t.sym === s.slug))}<p class="note">태몽은 아기의 생년월일이 정해진 뒤 <a href="${SAENGIL}/">생일첩</a>에서 띠·별자리·일주와 함께 보면 더 재미있습니다.</p>${coupangBox()}</section>` : ''}
 
 ${dynBanner('kkumcheop')}
 <section>
@@ -471,19 +472,54 @@ const firstSentence = (t) => {
   const m = s.match(/^.+?[.다요](?=\s|$)/);
   return m ? m[0] : s;
 };
+const tmIcon = (t) => iconSvg({ slug: ICONS['tm-' + t.slug] ? 'tm-' + t.slug : t.sym, cat: bySlug[t.sym].cat });
+const tmBtns = (a) => `<nav class="hot tm-hot">${a.map((t) => `<a href="${tmUrl(t)}"><span class="hot-ic">${tmIcon(t)}</span>${esc(t.name)}</a>`).join('')}</nav>`;
+/* 태몽 하나마다 한 쪽 (data/taemong) */
+function taemongPages() {
+  TAEMONG.forEach((t) => {
+    const url = tmUrl(t), s = bySlug[t.sym]; if (!s) throw new Error('태몽: 없는 상징 ' + t.sym);
+    const g = TM_GROUPS.find((x) => x[1].includes(t.slug)), mates = g[1].filter((k) => k !== t.slug).map((k) => TAEMONG.find((x) => x.slug === k)), more = TAEMONG.filter((x) => !g[1].includes(x.slug) && ['snake', 'peach', 'carp', 'tiger', 'goldring', 'sun', 'baby', 'dragon'].includes(x.slug)).slice(0, 8 - mates.length % 4 - (mates.length > 4 ? 4 : 0));
+    const body = `
+${crumbNav([['꿈첩', '/'], ['태몽', '/taemong/']])}
+<h1>${esc(t.title.split(' — ')[0])}</h1>
+<p class="callout ask-a">${esc(t.lead)}</p>
+<section>
+<h2>어떤 장면이었나요?</h2>
+<dl class="tm-sc">${t.sc.map(([h, x]) => `<div><dt>${esc(h)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
+</section>
+<section>
+<h2>아들일까, 딸일까</h2>
+${paras(esc(t.gender))}
+<p class="note"><a href="/ask/taemong-gender/">아들 태몽, 딸 태몽은 맞을까</a> · <a href="/ask/taemong-when/">태몽은 언제 꾸나</a></p>
+</section>
+${dynBanner('kkumcheop')}
+<section>
+<h2>${esc(t.name)} 태몽 이야기</h2>
+${paras(t.body.map(esc))}
+<a class="more-btn" href="${sUrl(s)}">태몽이 아니라면? ${esc(q(s))} ${s.variants.length}가지 보기</a>
+</section>
+<section>
+<h2>다른 태몽</h2>
+${tmBtns(mates.concat(more))}
+<a class="more-btn" href="/taemong/">태몽 모두 보기</a>
+<p class="note">아기가 태어나면 <a href="${SAENGIL}/">생일첩</a>에서 띠와 별자리, 태어난 날 이야기를 볼 수 있어요.</p>
+${coupangBox()}
+</section>
+`;
+    write(url, shell({ url, nshop: '태교', title: t.title, desc: `${t.lead} ${t.sc.slice(0, 4).map((x) => x[0]).join(', ')}까지 장면마다 풀었습니다.`, body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: '태몽', url: '/taemong/' }, { name: t.name + ' 태몽', url }]), { ...article(t.title, t.lead, url), datePublished: '2026-12-28' }] }));
+  });
+}
 function taemongPage() {
   const url = '/taemong/';
   const list = DREAMS.filter((s) => s.taemong), groups = byCat((s) => s.taemong);
-  const hot = ['snake', 'pig', 'tiger', 'dragon', 'fish', 'dog', 'cat', 'rabbit', 'turtle', 'fruit', 'flower', 'sun'].map((k) => list.find((s) => s.slug === k)).filter(Boolean);
-  if (hot.length < 8) throw new Error('태몽 그림 버튼이 모자람');
   const body = `
 <div class="overline">꿈첩 · 모음</div>
 <h1>태몽 해몽</h1>
 <p class="lead">꿈에 무엇이 나왔나요? 누르면 태몽 풀이가 바로 나와요.</p>
-<nav class="hot" aria-label="많이 꾸는 태몽">${hot.map((s) => `<a href="${sUrl(s)}#taemong"><span class="hot-ic">${iconSvg(s)}</span>${esc(s.name.split('·')[0])}</a>`).join('')}</nav>
+${TM_GROUPS.map(([h, ks]) => `<h2 class="tm-h">${h}</h2>${tmBtns(ks.map((k) => TAEMONG.find((t) => t.slug === k)))}`).join('\n')}
 <section><h2>태몽이 맞을까요?</h2><ul class="tae-ck"><li>꿈에서 깬 뒤에도 또렷하다</li><li>동물·과일·해처럼 하나가 크게 나왔다</li><li>품에 안기거나 집에 들어왔다</li></ul>
 <p>전통적으로 이런 꿈을 태몽으로 봅니다. 임신 전후에 엄마 아빠뿐 아니라 할머니나 가까운 사람이 대신 꾸기도 해요. <a href="/ask/taemong-when/">태몽은 언제 꾸나요?</a> · <a href="/ask/taemong-gender/">아들 태몽, 딸 태몽</a></p></section>
-<section><h2>태몽 ${list.length}가지</h2>${jumpChips(groups)}</section>
+<section><h2>그 밖의 태몽까지 ${list.length}가지</h2>${jumpChips(groups)}</section>
 ${groups.map((g) => `<section id="k-${g.c.slug}" class="kg"><h2>${esc(g.c.name)} <small>${g.n}</small></h2><ul class="tl">${g.list.map((s) => `<li><a href="${sUrl(s)}#taemong"><span class="hot-ic">${iconSvg(s)}</span><span><b>${esc(s.name)} 태몽</b><small>${firstSentence(s.taemong)}</small></span></a></li>`).join('')}</ul></section>`).join('\n')}
 <p class="callout">태몽으로 아들·딸을 가리는 것은 속설이며 과학적 근거는 없습니다. 출산예정일과 임신 주수는 <a href="https://bodyzip.com/due-date/">바디집</a>에서 계산할 수 있고, 아이가 태어나면 <a href="${SAENGIL}/">생일첩</a>에서 생년월일로 띠·별자리·일주를, <a href="${SAJU}/">사주첩</a>에서 사주를 볼 수 있습니다.</p>
 ${coupangBox()}
@@ -731,6 +767,7 @@ function indexJson() {
     for (const v of s.variants) if (!(HUB[`${s.slug}/${v.slug}`] && v.title === q(bySlug[HUB[`${s.slug}/${v.slug}`]]))) items.push({ t: v.title, u: vUrl(s, v), k: v.k ? s.name + ' ' + v.k : s.name, l: v.luck });
   }
   for (const a of ASK) items.push({ t: a.name, u: askUrl(a), k: a.k, l: '' });
+  for (const t of TAEMONG) items.push({ t: t.name + ' 태몽', u: tmUrl(t), k: t.name.split('·').map((n) => n + ' 태몽').join(' 꿈 ') + ' 꿈 ' + t.k.split(',').map((x) => x.trim() + ' 꿈').join(' '), l: '' });
   items.push({ t: '새해 첫 꿈', u: '/first-dream/', k: '새해 첫꿈 새해첫꿈 새해꿈 신년꿈 신년 1월1일꿈 설날꿈', l: '' });   /* 1월 초에 첫 화면에서 이 말로 찾는다 */
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(items));
 }
@@ -767,7 +804,7 @@ fs.writeFileSync(path.join(OUT, 'CNAME'), SITE.replace('https://', '') + '\n');
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 for (const s of DREAMS) { symbolPage(s); s.variants.forEach((v, i) => variantPage(s, v, i)); }
 CATS.forEach((c) => { if (DREAMS.some((s) => s.cat === c.slug)) catPage(c); });
-luckPage('good'); luckPage('bad'); taemongPage(); firstDreamPage(); mixPage();
+luckPage('good'); luckPage('bad'); taemongPage(); taemongPages(); firstDreamPage(); mixPage();
 homePage(); dictPage(); staticPages(); askPages(); journalPage(); indexJson(); sitemap();
 console.log(`꿈첩 빌드 완료: 상징 ${DREAMS.length}, 상황 ${DREAMS.reduce((a, s) => a + s.variants.length, 0)}, 페이지 ${urls.length} · 오늘 ${tg.kor}일`);
 

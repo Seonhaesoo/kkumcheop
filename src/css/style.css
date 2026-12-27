@@ -603,3 +603,11 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .ask-g + .more-btn { margin-top: 14px; }
 @media (min-width: 760px) { .ask-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ask-g.four { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 18px; }
+
+/* 태몽 쪽 */
+.tm-h { font-family: var(--serif); font-size: 18px; margin: 24px 0 10px; }
+.tm-sc { margin: 12px 0 0; padding: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.tm-sc > div { padding: 15px 0; } .tm-sc > div + div { border-top: 1px solid var(--line); }
+.tm-sc dt { font-weight: 700; font-size: 17px; } .tm-sc dd { margin: 5px 0 0; line-height: 1.7; color: var(--ink-body); word-break: keep-all; }
+.doc p.tm-ln { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } .tm-ln .more-btn { flex: 1 1 calc(50% - 4px); margin: 0; }
+.tm-hot + .more-btn { margin-top: 14px; }
