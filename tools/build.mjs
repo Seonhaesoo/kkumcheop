@@ -16,6 +16,7 @@ import { EXTRA_VARIANTS_D } from '../data/dreams/extra-1226b.mjs';
 import { EXTRA_VARIANTS_E } from '../data/dreams/extra-1227.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
+import { SYMDEEP_1227 } from '../data/symdeep-1227.mjs';
 import { variantPic, heroPic, iconSvg } from './pics.mjs';
 import { CORE, PICKS } from '../data/mix.mjs';
 
@@ -112,6 +113,7 @@ const q = (s) => s.q || `${s.name}꿈`;
 const bySlug = Object.fromEntries(DREAMS.map((s) => [s.slug, s]));
 /* 2026-12-27 묶음(data/dreams/n27)은 '장면표'를 상징 안에 같이 적었다 — SYMDEEP 자리에 끼운다 */
 for (const s of DREAMS) if (s.deep) SYMDEEP[s.slug] = s.deep;
+for (const [k, d] of Object.entries(SYMDEEP_1227)) { if (!bySlug[k] || SYMDEEP[k]) throw new Error('symdeep-1227 겹치거나 없는 상징: ' + k); SYMDEEP[k] = d; }
 /* 전엔 다른 상징의 장면 하나였다가 따로 쪽이 생긴 꿈 — 그 장면 쪽 판정 아래에서 새 쪽으로 보낸다. 제목까지 같은 것은 검색 목록에서 새 쪽만 보여 준다 */
 const HUB = { 'bug/spider': 'spider', 'bug/cockroach': 'cockroach', 'death/funeral': 'funeral', 'crying/funeral': 'funeral', 'grave/coffin': 'funeral', 'ghost/reaper': 'reaper', 'chased/zombie': 'zombie', 'sky/rainbow': 'rainbow', 'storm/lightning': 'lightning', 'storm/thunder': 'lightning', 'pregnancy/twins': 'twins', 'birth/twins': 'twins', 'farm/rice': 'rice', 'naked/bath': 'bath' };
 for (const [k, h] of Object.entries(HUB)) { const [a, b] = k.split('/'); if (!bySlug[a] || !bySlug[a].variants.some((v) => v.slug === b) || !bySlug[h]) throw new Error('HUB 주소 오류: ' + k); }
@@ -411,7 +413,7 @@ function catPage(c) {
 <h1>${esc(c.name)} 꿈 해몽</h1>
 <p class="lead">${esc(c.desc)}</p>
 <section>
-<div class="grid g2">${list.map((s) => `<a href="${sUrl(s)}"><b>${esc(q(s))}</b><small>${s.variants.slice(0, 3).map((v) => v.title).join(' · ')} 등 ${s.variants.length}가지</small></a>`).join('')}</div>
+<div class="grid g2 cgrid">${list.map((s) => `<a href="${sUrl(s)}"><b>${iconSvg(s, 24)}${esc(q(s))}</b><small>${s.variants.slice(0, 3).map((v) => v.title).join(' · ')} 등 ${s.variants.length}가지</small></a>`).join('')}</div>
 </section>
 <section>
 <h2>다른 분류</h2>
@@ -534,15 +536,19 @@ ${homeToday()}
 function dictPage() {
   const url = '/d/';
   const total = DREAMS.reduce((a, s) => a + s.variants.length, 0);
-  const groups = CATS.map((c) => ({ c, list: DREAMS.filter((s) => s.cat === c.slug).sort((a, b) => a.name.localeCompare(b.name, 'ko')) })).filter((g) => g.list.length);
+  /* 2026-12-27 글자 벽이던 목록을 가나다 그림 목록으로 — 장면 링크는 접힌 칸 안에 그대로 있다 */
+  const CHO = 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ', cho = (n) => CHO[Math.floor((n.charCodeAt(0) - 0xac00) / 588)];
+  const groups = [...new Set(CHO)].map((c, i) => ({ c, id: 'k' + (i + 1), list: DREAMS.filter((s) => cho(s.name) === c).sort((a, b) => a.name.localeCompare(b.name, 'ko')) })).filter((g) => g.list.length);
+  if (groups.reduce((a, g) => a + g.list.length, 0) !== DREAMS.length) throw new Error('가나다 목록에서 빠진 꿈이 있음');
   const body = `
 <div class="overline">꿈첩 · 전체 목록</div>
 <h1>꿈해몽 사전 전체 목록</h1>
-<p class="lead">꿈첩에 있는 꿈 ${DREAMS.length}가지와 상황 ${total}가지를 분류별로 모두 모았습니다. 꿈 이름을 누르면 상황별 요약과 태몽 풀이가, 상황을 누르면 그 장면의 길흉과 해몽이 나옵니다.</p>
-<style>.dict h2{margin-top:26px}.dict .sym{margin:12px 0 0}.dict .sym b a{font-size:16px}.dict .sym small{display:block;margin-top:3px;line-height:1.9;color:var(--muted)}.dict .sym small a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}</style>
+<p class="lead">꿈 ${DREAMS.length}가지, 상황 ${total}가지예요. 첫 글자를 눌러 찾고, 꿈을 누르면 장면이 펼쳐져요.</p>
+<nav class="kana" aria-label="첫 글자로 가기">${groups.map((g) => `<a href="#${g.id}">${g.c}</a>`).join('')}</nav>
+<nav class="dcats" aria-label="분류로 보기">${CATS.filter((c) => DREAMS.some((s) => s.cat === c.slug)).map((c) => `<a href="${cUrl(c)}">${esc(c.name)}</a>`).join('')}</nav>
 <div class="dict">
-${groups.map((g) => `<section><h2><a href="${cUrl(g.c)}">${esc(g.c.name)} 꿈</a> <small>${g.list.length}가지</small></h2>
-${g.list.map((s) => `<div class="sym"><b><a href="${sUrl(s)}">${esc(q(s))}</a></b><small>${s.variants.map((v) => `<a href="${vUrl(s, v)}">${esc(v.title)}</a>`).join(' · ')}</small></div>`).join('\n')}</section>`).join('\n')}
+${groups.map((g) => `<section id="${g.id}"><h2>${g.c}</h2><div class="dgrid">
+${g.list.map((s) => `<details><summary>${iconSvg(s, 26)}<span>${esc(kkum(s.name))}</span></summary><div class="dl"><a class="dl-all" href="${sUrl(s)}">${esc(q(s))} 풀이 보기</a>${s.variants.map((v) => `<a href="${vUrl(s, v)}">${esc(v.title)}</a>`).join('')}</div></details>`).join('\n')}</div></section>`).join('\n')}
 </div>
 `;
   write(url, shell({ url, title: `꿈해몽 사전 전체 목록 — 꿈 ${DREAMS.length}가지·상황 ${total}가지`, desc: `뱀꿈·돼지꿈·이빨 빠지는 꿈부터 ${DREAMS.length}가지 꿈과 ${total}가지 상황을 분류별로 모두 모은 꿈해몽 사전 목록입니다.`, body, jsonld: crumbs([{ name: '꿈첩', url: '/' }, { name: '전체 목록', url }]) }));
