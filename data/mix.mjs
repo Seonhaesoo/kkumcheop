@@ -33,9 +33,9 @@ export const CORE = {
   vegetable: '싱싱한 살림과 수확', pumpkin: '굴러 들어오는 재물', garlic: '껍질 속에 든 실속', chickenpizza: '여럿이 나누는 즐거움', gimbap: '돌돌 말린 알찬 몫',
   court: '옳고 그름을 가리는 일', nephew: '집안의 새 소식과 기대', restaurant: '대접과 바쁜 벌이', idcard: '나를 증명하는 일', camera: '남겨 두고 싶은 순간',
   truck: '한꺼번에 옮기는 큰일', helicopter: '막힌 길을 넘는 힘', instrument: '속마음을 전하는 재주', ladder: '위로 오르는 길과 도움', arrow: '한곳을 겨눈 목표',
-//28b phoenix: '귀한 인연과 큰 이름', goblin: '뜻밖의 행운과 덩치 큰 걱정', mermaid: '닿기 어려운 바람', sansin: '어른의 도움과 가르침', curse: '마음에 박힌 말',
-//28b lying: '숨겨 둔 말', betrayed: '기대와 서운함', homework: '미뤄 둔 일', companyparty: '일터의 사람과 피로', festival: '사람이 모이는 기쁨',
-//28b illness: '돌봐 달라는 몸과 마음', paralyzed: '뜻대로 안 되는 답답함', plasticsurgery: '달라지고 싶은 마음', martial: '맞붙어 보는 힘', collapse: '흔들리는 기반',
+  phoenix: '귀한 인연과 큰 이름', goblin: '뜻밖의 행운과 덩치 큰 걱정', mermaid: '닿기 어려운 바람', sansin: '어른의 도움과 가르침', curse: '마음에 박힌 말',
+  lying: '숨겨 둔 말', betrayed: '기대와 서운함', homework: '미뤄 둔 일', companyparty: '일터의 사람과 피로', festival: '사람이 모이는 기쁨',
+  illness: '돌봐 달라는 몸과 마음', paralyzed: '뜻대로 안 되는 답답함', plasticsurgery: '달라지고 싶은 마음', martial: '맞붙어 보는 힘', collapse: '흔들리는 기반',
 };
 /* 먼저 보여 줄 것 — 함께 나왔다고 많이 찾는 것부터. 나머지는 찾기로 */
 export const PICKS = ['snake', 'water', 'chased', 'pig', 'ancestor', 'fire', 'teeth', 'house', 'dog', 'cat', 'baby', 'money', 'blood', 'death', 'sea', 'car', 'crying'];
