@@ -14,6 +14,7 @@ import { DREAMS, CATS } from '../data/dreams/index.mjs';
 import { EXTRA_VARIANTS_C } from '../data/dreams/extra-1226.mjs';
 import { EXTRA_VARIANTS_D } from '../data/dreams/extra-1226b.mjs';
 import { EXTRA_VARIANTS_E } from '../data/dreams/extra-1227.mjs';
+import { EXTRA_VARIANTS_F } from '../data/dreams/extra-1227b.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
 import { SYMDEEP_1227 } from '../data/symdeep-1227.mjs';
@@ -227,7 +228,7 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/c
 const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k) => `/d/${k}/`));
 /* 상징 보강(SYMDEEP)·상황 보강 2차(SITDEEP)에 date 가 있으면 그 날 — 나중에 보강한 페이지만 날짜가 바뀌고, 앞서 보강한 페이지 날짜는 그대로 */
 /* 12-27 장면을 넣은 상징 쪽과 새 장면 쪽, 새 꿈이 들어간 분류·모음 쪽 */
-const NEW_1227 = new Set([...Object.entries(EXTRA_VARIANTS_E).flatMap(([s, vs]) => [`/d/${s}/`, ...vs.map((v) => `/d/${s}/${v.slug}/`)]), ...CATS.filter((c) => DREAMS.some((s) => s.fresh && s.cat === c.slug)).map((c) => `/c/${c.slug}/`), '/', '/d/', '/taemong/', '/gilmong/', '/hyungmong/']);
+const NEW_1227 = new Set([...[...Object.entries(EXTRA_VARIANTS_E), ...Object.entries(EXTRA_VARIANTS_F)].flatMap(([s, vs]) => [`/d/${s}/`, ...vs.map((v) => `/d/${s}/${v.slug}/`)]), ...CATS.filter((c) => DREAMS.some((s) => s.fresh && s.cat === c.slug)).map((c) => `/c/${c.slug}/`), '/', '/d/', '/taemong/', '/gilmong/', '/hyungmong/']);
 const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries(EXTRA_VARIANTS_D)].flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
   if (u === '/first-dream/' || u === '/mix/' || NEW_1226.has(u)) return '2026-12-26';

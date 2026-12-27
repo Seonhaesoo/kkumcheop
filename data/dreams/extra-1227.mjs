@@ -176,6 +176,7 @@ export const EXTRA_VARIANTS_E = {
 };
 /* 이미 있던 장면에 찾는 말만 더하기 */
 export const MORE_K = {
+  'injury/leg': '다리 잘리는 꿈 다리에 힘이 없는 꿈 무릎 다치는 꿈',
   'sibling/death': '동생이 죽는 꿈 오빠가 죽는 꿈 언니가 죽는 꿈 형이 죽는 꿈 누나 죽는 꿈 남동생 죽는 꿈 여동생 죽는 꿈',
   'grandparent/death': '할머니 돌아가시는 꿈 할아버지 돌아가시는 꿈 외할머니 돌아가시는 꿈',
   'cleaning/laundry': '빨래 너는 꿈 옷 빠는 꿈 세탁기 꿈 빨래 걷는 꿈 손빨래 꿈',
