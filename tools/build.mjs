@@ -629,11 +629,16 @@ ${SEARCH('big')}
 <a class="mix-link" href="/mix/"><b>여러 가지가 섞여 나왔나요?</b><span>두세 개 골라 합쳐 보기 →</span></a>
 <section>
 <h2>첫 꿈은 어떻게 읽나요?</h2>
-<p>풀이가 따로 있지는 않아요. 꿈에 나온 것과 그 장면으로 읽어요. 한 해를 여는 때라, 꿈에서 느낀 기분을 올해의 마음가짐으로 삼아 볼 만해요.</p>
+<p>새해라고 풀이가 달라지지는 않아요. 꿈에 무엇이 나왔고 어떤 장면이었는지로 읽어요. 기분 좋은 꿈이었으면 올해 해 보고 싶던 일을 그 핑계로 시작해 보세요.</p>
 </section>
 <section>
 <h2>새해에 꾸면 반가운 꿈</h2>
-${pick(['sun/rise', 'dragon/rise', 'pig/house', 'mountain/summit', 'water/clear', 'fire/house', 'ancestor/smile', 'flower/bloom'])}
+${pick(['sun/rise', 'dragon/rise', 'pig/house', 'mountain/summit', 'water/clear', 'fire/house', 'ancestor/smile', 'relatives/bow', 'ricecake/tteokguk', 'flower/bloom'])}
+</section>
+<section>
+<h2>2027년은 양띠 해, 양이 나왔다면</h2>
+${pick(['sheep/flock', 'sheep/white', 'sheep/hold', 'sheep/headbutt'])}
+<p><a href="/d/sheep/">양 꿈 모두 보기</a></p>
 </section>
 <section>
 <h2>놀랐지만 나쁘지 않은 꿈</h2>
@@ -641,7 +646,7 @@ ${pick(['sun/rise', 'dragon/rise', 'pig/house', 'mountain/summit', 'water/clear'
 ${pick(['death/me', 'poop/step', 'snake/bite', 'blood/bleed'])}
 </section>
 <section>
-<h2>마음에 걸리는 꿈을 꿨다면</h2>
+<h2>새해 첫날부터 악몽을 꿨다면</h2>
 <p>꿈 하나로 한 해가 정해지지는 않아요. 자꾸 무서운 꿈을 꾸신다면 <a href="/ask/nightmare/">악몽 안 꾸는 법</a>도 읽어 보세요.</p>
 ${pick(['teeth/fall', 'chased/stranger', 'falling/height'])}
 </section>
