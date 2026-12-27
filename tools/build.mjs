@@ -19,6 +19,7 @@ import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs'
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
 import { SITDEEP_1227 } from '../data/sitdeep-1227.mjs';
 import { SYMDEEP_1227 } from '../data/symdeep-1227.mjs';
+import { SYMDEEP_1227B } from '../data/symdeep-1227b.mjs';
 import { variantPic, heroPic, iconSvg } from './pics.mjs';
 import { CORE, PICKS } from '../data/mix.mjs';
 
@@ -115,7 +116,7 @@ const q = (s) => s.q || `${s.name}꿈`;
 const bySlug = Object.fromEntries(DREAMS.map((s) => [s.slug, s]));
 /* 2026-12-27 묶음(data/dreams/n27)은 '장면표'를 상징 안에 같이 적었다 — SYMDEEP 자리에 끼운다 */
 for (const s of DREAMS) if (s.deep) SYMDEEP[s.slug] = s.deep;
-for (const [k, d] of Object.entries(SYMDEEP_1227)) { if (!bySlug[k] || SYMDEEP[k]) throw new Error('symdeep-1227 겹치거나 없는 상징: ' + k); SYMDEEP[k] = d; }
+for (const [k, d] of [...Object.entries(SYMDEEP_1227), ...Object.entries(SYMDEEP_1227B)]) { if (!bySlug[k] || SYMDEEP[k]) throw new Error('symdeep-1227 겹치거나 없는 상징: ' + k); SYMDEEP[k] = d; }
 /* 전엔 다른 상징의 장면 하나였다가 따로 쪽이 생긴 꿈 — 그 장면 쪽 판정 아래에서 새 쪽으로 보낸다. 제목까지 같은 것은 검색 목록에서 새 쪽만 보여 준다 */
 const HUB = { 'bug/spider': 'spider', 'bug/cockroach': 'cockroach', 'death/funeral': 'funeral', 'crying/funeral': 'funeral', 'grave/coffin': 'funeral', 'ghost/reaper': 'reaper', 'chased/zombie': 'zombie', 'sky/rainbow': 'rainbow', 'storm/lightning': 'lightning', 'storm/thunder': 'lightning', 'pregnancy/twins': 'twins', 'birth/twins': 'twins', 'farm/rice': 'rice', 'naked/bath': 'bath' };
 for (const [k, h] of Object.entries(HUB)) { const [a, b] = k.split('/'); if (!bySlug[a] || !bySlug[a].variants.some((v) => v.slug === b) || !bySlug[h]) throw new Error('HUB 주소 오류: ' + k); }
