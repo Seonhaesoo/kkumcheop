@@ -38,6 +38,8 @@ import n28myth from './n28/myth.mjs';
 import n28food from './n28/food.mjs';
 import n28people from './n28/people.mjs';
 import n28things from './n28/things.mjs';
+import n28wear from './n28/wear.mjs';
+import n28misc from './n28/misc28.mjs';
 import { EXTRA_VARIANTS } from './extra-1212.mjs';
 import { EXTRA_VARIANTS_B } from './extra-1212b.mjs';
 import { EXTRA_VARIANTS_C } from './extra-1226.mjs';
@@ -61,7 +63,7 @@ export const CATS = [
 ];
 
 export const DREAMS = [...animals, ...bodyMoney, ...spiritLovePerson, ...actionNature, ...objectEtc, ...peoplePlaces, ...emotionMisc, ...misc8, ...animals2, ...bodyObject2, ...action2, ...naturePlace2, ...animalsPlaces3, ...objectBody3, ...misc15, ...misc16, ...misc17, ...misc18, ...misc19, ...misc20, ...misc21, ...misc22, ...misc23,
-  ...n27animals, ...n27animals2, ...n27food, ...n27people, ...n27things, ...n28food, ...n28people, ...n28things, ...n28myth, ...n28life, ...n28body];   /* n27 = 2026-12-27 이름으로 찾는데 쪽이 없던 꿈 */
+  ...n27animals, ...n27animals2, ...n27food, ...n27people, ...n27things, ...n28food, ...n28people, ...n28things, ...n28myth, ...n28life, ...n28body, ...n28wear, ...n28misc];   /* n27 = 2026-12-27 이름으로 찾는데 쪽이 없던 꿈 */
 /* 2026-12-12 상황 보강 3차(extra-1212.mjs) — 기존 상징 뒤에 상황을 붙인다 */
 for (const s of DREAMS) for (const X of [EXTRA_VARIANTS, EXTRA_VARIANTS_B, EXTRA_VARIANTS_C, EXTRA_VARIANTS_D, EXTRA_VARIANTS_E, EXTRA_VARIANTS_F]) if (X[s.slug]) s.variants.push(...X[s.slug]);
 for (const [k, w] of [...Object.entries(MORE_K), ...Object.entries(MORE_K2)]) { const [a, b] = k.split('/'), v = DREAMS.find((s) => s.slug === a).variants.find((x) => x.slug === b); v.k = ((v.k || '') + ' ' + w).trim(); }

@@ -36,6 +36,8 @@ export const CORE = {
   phoenix: '귀한 인연과 큰 이름', goblin: '뜻밖의 행운과 덩치 큰 걱정', mermaid: '닿기 어려운 바람', sansin: '어른의 도움과 가르침', curse: '마음에 박힌 말',
   lying: '숨겨 둔 말', betrayed: '기대와 서운함', homework: '미뤄 둔 일', companyparty: '일터의 사람과 피로', festival: '사람이 모이는 기쁨',
   illness: '돌봐 달라는 몸과 마음', paralyzed: '뜻대로 안 되는 답답함', plasticsurgery: '달라지고 싶은 마음', martial: '맞붙어 보는 힘', collapse: '흔들리는 기반',
+  coat: '몸을 감싸 주는 보호', scarf: '따뜻한 정', tie: '갖춰야 할 모습', socks: '작은 준비', fridge: '모아 둔 살림',
+  boardgame: '수 싸움과 어울림', newspaper: '세상 소식', doomsday: '끝내고 새로 시작하는 마음', garden: '가꾸는 만큼 피는 생활', harbor: '떠남과 돌아옴',
 };
 /* 먼저 보여 줄 것 — 함께 나왔다고 많이 찾는 것부터. 나머지는 찾기로 */
 export const PICKS = ['snake', 'water', 'chased', 'pig', 'ancestor', 'fire', 'teeth', 'house', 'dog', 'cat', 'baby', 'money', 'blood', 'death', 'sea', 'car', 'crying'];
