@@ -36,6 +36,7 @@ import { EXTRA_VARIANTS } from './extra-1212.mjs';
 import { EXTRA_VARIANTS_B } from './extra-1212b.mjs';
 import { EXTRA_VARIANTS_C } from './extra-1226.mjs';
 import { EXTRA_VARIANTS_D } from './extra-1226b.mjs';
+import { EXTRA_VARIANTS_E, MORE_K } from './extra-1227.mjs';
 
 export const CATS = [
   { slug: 'animal', name: '동물', desc: '뱀·돼지·개·호랑이·용처럼 꿈에 나오는 동물의 뜻. 동물 꿈은 재물과 인연, 본능의 상징으로 가장 자주 묻는 꿈입니다.' },
@@ -55,4 +56,5 @@ export const CATS = [
 export const DREAMS = [...animals, ...bodyMoney, ...spiritLovePerson, ...actionNature, ...objectEtc, ...peoplePlaces, ...emotionMisc, ...misc8, ...animals2, ...bodyObject2, ...action2, ...naturePlace2, ...animalsPlaces3, ...objectBody3, ...misc15, ...misc16, ...misc17, ...misc18, ...misc19, ...misc20, ...misc21, ...misc22, ...misc23,
   ...n27animals, ...n27animals2, ...n27food, ...n27people, ...n27things];   /* n27 = 2026-12-27 이름으로 찾는데 쪽이 없던 꿈 */
 /* 2026-12-12 상황 보강 3차(extra-1212.mjs) — 기존 상징 뒤에 상황을 붙인다 */
-for (const s of DREAMS) for (const X of [EXTRA_VARIANTS, EXTRA_VARIANTS_B, EXTRA_VARIANTS_C, EXTRA_VARIANTS_D]) if (X[s.slug]) s.variants.push(...X[s.slug]);
+for (const s of DREAMS) for (const X of [EXTRA_VARIANTS, EXTRA_VARIANTS_B, EXTRA_VARIANTS_C, EXTRA_VARIANTS_D, EXTRA_VARIANTS_E]) if (X[s.slug]) s.variants.push(...X[s.slug]);
+for (const [k, w] of Object.entries(MORE_K)) { const [a, b] = k.split('/'), v = DREAMS.find((s) => s.slug === a).variants.find((x) => x.slug === b); v.k = ((v.k || '') + ' ' + w).trim(); }

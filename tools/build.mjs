@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { DREAMS, CATS } from '../data/dreams/index.mjs';
 import { EXTRA_VARIANTS_C } from '../data/dreams/extra-1226.mjs';
 import { EXTRA_VARIANTS_D } from '../data/dreams/extra-1226b.mjs';
+import { EXTRA_VARIANTS_E } from '../data/dreams/extra-1227.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
 import { variantPic, heroPic, iconSvg } from './pics.mjs';
@@ -223,11 +224,14 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/c
 /* 보강한 페이지만 고친 날을 새로 — 사이트맵 lastmod·Article dateModified */
 const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k) => `/d/${k}/`));
 /* 상징 보강(SYMDEEP)·상황 보강 2차(SITDEEP)에 date 가 있으면 그 날 — 나중에 보강한 페이지만 날짜가 바뀌고, 앞서 보강한 페이지 날짜는 그대로 */
+/* 12-27 장면을 넣은 상징 쪽과 새 장면 쪽, 새 꿈이 들어간 분류·모음 쪽 */
+const NEW_1227 = new Set([...Object.entries(EXTRA_VARIANTS_E).flatMap(([s, vs]) => [`/d/${s}/`, ...vs.map((v) => `/d/${s}/${v.slug}/`)]), ...CATS.filter((c) => DREAMS.some((s) => s.fresh && s.cat === c.slug)).map((c) => `/c/${c.slug}/`), '/', '/d/', '/taemong/', '/gilmong/', '/hyungmong/']);
 const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries(EXTRA_VARIANTS_D)].flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
   if (u === '/first-dream/' || u === '/mix/' || NEW_1226.has(u)) return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, ''), fs27 = bySlug[k.split('/')[0]];
   if (u.startsWith('/d/') && fs27 && fs27.fresh) return fs27.fresh;
+  if (NEW_1227.has(u)) return '2026-12-27';
   if (/^\/(taemong|gilmong|hyungmong)\/$/.test(u)) return '2026-12-26';   /* 그림 버튼·분류 묶음으로 다시 짬 */
   return (SYMDEEP[k] && SYMDEEP[k].date) || (SITDEEP[k] && SITDEEP[k].date) || (DEEP_URLS.has(u) ? DEEP_DATE : CONTENT_DATE);
 };
@@ -483,6 +487,8 @@ function homePage() {
   /* 요즘 많이 찾는 꿈 — 보강 풀이를 넣은 상황(2026-10-13 네이버 도착 상위 순) */
   const top = Object.keys(DEEP).slice(0, 8).map((k) => { const [a, b] = k.split('/'); const s = bySlug[a], v = s && s.variants.find((x) => x.slug === b); return v ? `<li><a href="${vUrl(s, v)}"><em>${esc(v.title)}</em>${badge(v.luck)}</a></li>` : ''; }).join('');
   const chev = ico('chev', 18, '#5C5348');
+  /* 새로 들어온 꿈 — 새 쪽을 첫 화면에서 바로 갈 수 있게(검색 로봇도 여기서 따라간다) */
+  const NEWS = ['spider', 'funeral', 'necklace', 'bath', 'rice', 'blanket', 'centipede', 'reaper', 'firstlove', 'lizard', 'ginseng', 'parcel'].map((k) => bySlug[k]);
   const body = `
 <section class="hero"><div class="wrap">
 <h1>어젯밤 무슨 꿈을<br> 꾸셨나요?</h1>
@@ -505,6 +511,8 @@ ${FIRST_DREAM_ON ? `<a href="/first-dream/"><span class="pi good">初</span><spa
 <section class="hg-c"><h2 class="sec">요즘 많이 찾는 꿈</h2><ol class="toplist">${top}</ol><p class="legend"><span>${badge('good')} 좋은 꿈</span><span>${badge('bad')} 조심할 꿈</span><span>${badge('mixed')} 장면 따라</span></p></section>
 ${homeToday()}
 </div>
+<section class="wrap newin"><div class="sec-row"><h2 class="sec">새로 들어온 꿈</h2><a href="/d/">전체 보기 →</a></div>
+<nav class="hot" aria-label="새로 들어온 꿈">${NEWS.map((s) => `<a href="${sUrl(s)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(kkum(s.name.split('·')[0]))}</a>`).join('')}</nav></section>
 <div class="wrap home-cp">${dynBanner('kkumcheop')}</div>
 <section class="wrap how"><h2 class="sec">꿈첩은 이렇게 써요</h2><ol>
 <li><span class="num">1</span><div><b>꿈에 나온 것 하나</b><p>뱀, 이빨, 돌아가신 할머니처럼 가장 또렷했던 것 하나만 적어요.</p></div></li>

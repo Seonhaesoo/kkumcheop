@@ -566,3 +566,7 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .tae-ck li { margin: 0 !important; padding: 10px 14px 10px 40px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; position: relative; }
 .tae-ck li::before { content: '✓'; position: absolute; left: 15px; color: var(--seal); font-weight: 700; }
 .tae-ck + p { margin-top: 14px; }
+
+/* 2026-12-27 새로 들어온 꿈 */
+.newin { margin-top: 34px; }
+.newin .hot { max-width: none; margin: 12px 0 0; }
