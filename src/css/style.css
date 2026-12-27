@@ -602,3 +602,4 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .ask-hot { margin: 14px 0 16px; }
 .ask-g + .more-btn { margin-top: 14px; }
 @media (min-width: 760px) { .ask-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ask-g.four { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 18px; }

@@ -333,7 +333,7 @@ ${faqBox([
 
 /* ---------- 상황 페이지 ---------- */
 /* 꿈 궁금증으로 가는 한 줄 — 좋은 꿈은 말해도 되는지, 나쁜 꿈은 악몽·말하기, 갈리는 꿈은 같은 꿈·새벽 꿈 */
-const askLine = (s, v) => { const pick = s.cat === 'person' && !/^(baby|pregnancy)$/.test(s.slug) ? [ASK.find((a) => a.slug === 'person'), ...['tell', 'bad'].map((k) => ASK.find((a) => a.slug === k))] : { good: ['tell', 'valid', 'sell'], bad: ['bad', 'nightmare', 'tell'], mixed: ['repeat', 'nap', 'foresee'] }[v.luck].map((k) => ASK.find((a) => a.slug === k)); return `<section>\n<h2>${{ good: '좋은 꿈을 꿨을 때 많이 묻는 것', bad: '꿈자리가 사나웠을 때', mixed: '꿈을 두고 많이 묻는 것' }[v.luck]}</h2>\n<nav class="ask-g">${pick.map((a) => `<a href="/ask/${a.slug}/"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav>\n</section>`; };
+const askLine = (s, v) => { const pick = s.cat === 'person' && !/^(baby|pregnancy)$/.test(s.slug) ? [ASK.find((a) => a.slug === 'person'), ...['repeat', 'tell', 'bad'].map((k) => ASK.find((a) => a.slug === k))] : { good: ['tell', 'valid', 'sell', 'nap'], bad: ['bad', 'nightmare', 'tell', 'repeat'], mixed: ['repeat', 'nap', 'foresee', 'tell'] }[v.luck].map((k) => ASK.find((a) => a.slug === k)); return `<section>\n<h2>${{ good: '좋은 꿈을 꿨을 때 많이 묻는 것', bad: '꿈자리가 사나웠을 때', mixed: '꿈을 두고 많이 묻는 것' }[v.luck]}</h2>\n<nav class="ask-g four">${pick.map((a) => `<a href="/ask/${a.slug}/"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav>\n</section>`; };
 function variantPage(s, v, i) {
   const url = vUrl(s, v), c = catOf(s);
   /* 12-27 에 새로 낸 쪽만 — 사람들이 치는 말(k 앞의 두 개)을 제목 앞에. 예전 쪽 제목은 네이버 순위가 있어 그대로 둔다 */
