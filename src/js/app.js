@@ -49,12 +49,16 @@
   /* 2026-12-27 '지네 꿈 로또 번호'·'벼에 관한 꿈'처럼 뒤에 붙는 말을 떼고, 찾은 첫 줄에 친 이름이 없으면 그 이름의 꿈을 앞에 놓는다
    * ('하얀 소' → 소금, '검은 물' → 물고기, '큰 꽃게' → 꽃, '새 우산' → 새 로 가던 것) */
   function tidy(s) {
-    var x = String(s || '').replace(/^\s*꿈\s*에(?:서)?\s+/, ''), y = x.replace(/(꿈)\s*(?:로또|복권|태몽|상징|해석|의미|길몽|흉몽|번호|풀이|해몽|유효\s*기간|자주|꾸는|반복|색깔).*$/, '$1').replace(/\s*에\s*(?:관한|대한)\s*/, ' ');
+    var x = String(s || '').replace(/^\s*꿈\s*에(?:서)?\s+/, ''), y = x.replace(/(꿈)\s*(?:로또|복권|태몽|상징|해석|의미|길몽|흉몽|번호|풀이|해몽|자주|꾸는|반복|색깔).*$/, '$1').replace(/\s*에\s*(?:관한|대한)\s*/, ' ');
     return norm(y) ? y : x;
   }
   function names(it) { return it.nm || (it.nm = String(it.t).replace(/\(.*?\)/g, '').replace(/꿈$/, '').split('·').map(norm).filter(Boolean)); }
   function find(qs) {
-    var q = tidy(qs), hits = find3(q), sure = hits.sure;
+    var q = tidy(qs), hits = find3(q), n0 = norm(qs), n1 = norm(q);
+    var same = [n0, n1].map(function (n) { return n.length < 2 ? [] : index.filter(function (it) { return norm(it.t) === n || ((it.l || /^\/ask\//.test(it.u)) && String(it.k || '').replace(it.l ? /^\S+\s/ : /^$/, '').split('꿈').concat(/^\/ask\//.test(it.u) ? [it.k.replace(/\s/g, '').indexOf(n0) >= 0 ? n0 : ''] : []).map(norm).indexOf(n) >= 0); }); }).filter(function (x) { return x.length; })[0];
+    var h0 = hits[0] && hits[0].it, own = h0 && (norm(h0.t) === n0 || (!h0.l && (h0.k || '').replace(/\s+/g, '').split('꿈').indexOf(n0) >= 0));
+    if (same && !own && !(hits[0] && same.indexOf(hits[0].it) >= 0)) { hits = [{ it: same[0], s: 9 }].concat(hits.filter(function (h) { return h.it !== same[0]; })).slice(0, 12); hits.sure = false; return hits; }   /* 찾는 말과 꼭 같은 장면·궁금증이 있으면 맨 앞에 */
+    var sure = hits.sure;
     if (sure || !norm(q) || (/돌아가신|죽은 ?(분|사람)/.test(q) && hits[0] && /\/ancestor\//.test(hits[0].it.u))) return hits;
     var ws = fixq(q).split(/[\s,.]+/).map(function (w) { return w.replace(/꿈$/, ''); }).filter(Boolean), pick = [];
     ws = ws.filter(function (w, i) { return !(w === '새' && ws[i + 1] && !/[는은한]$/.test(ws[i + 1])); });

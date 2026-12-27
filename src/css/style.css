@@ -590,3 +590,15 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 @media (min-width: 760px) { .kana { grid-template-columns: repeat(14, 1fr); } .dcats { flex-wrap: wrap; } .dgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dl { columns: 2; column-gap: 24px; } .dl a { break-inside: avoid; } }
 .cgrid b { display: flex; align-items: center; gap: 8px; }
 .cgrid b svg { flex: none; }
+
+/* 꿈 궁금증 */
+.askin { margin-top: 34px; }
+.ask-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.ask-g a { display: block; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; word-break: keep-all; }
+.ask-g b { display: block; font-size: 16.5px; }
+.ask-g small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--ink-body); }
+.ask-a { font-size: 18px; font-weight: 600; }
+.doc p.ask-a { font-size: 18px; margin-top: 14px; }
+.ask-hot { margin: 14px 0 16px; }
+.ask-g + .more-btn { margin-top: 14px; }
+@media (min-width: 760px) { .ask-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

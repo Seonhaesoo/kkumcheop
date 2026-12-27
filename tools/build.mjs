@@ -17,6 +17,7 @@ import { EXTRA_VARIANTS_E } from '../data/dreams/extra-1227.mjs';
 import { EXTRA_VARIANTS_F } from '../data/dreams/extra-1227b.mjs';
 import { coupangBox, hasCoupang, dynBanner, AD_TURN } from '../data/coupang.mjs';
 import { DEEP, SYMDEEP, SITDEEP, DEEP_DATE } from '../data/deep.mjs';
+import { ASK } from '../data/ask.mjs';
 import { SITDEEP_1227 } from '../data/sitdeep-1227.mjs';
 import { SYMDEEP_1227 } from '../data/symdeep-1227.mjs';
 import { SYMDEEP_1227B } from '../data/symdeep-1227b.mjs';
@@ -214,7 +215,7 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : `<div data-nshop="$
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="f-about"><div class="f-brand">꿈첩</div><p>옛 해몽과 꿈 심리를 함께 보고 적은 풀이입니다. 같은 꿈도 사람마다 다르니 재미로 보시고, 큰일은 꿈으로 정하지 마세요.</p></div>
-    <nav class="f-col" aria-label="꿈 찾아보기"><p class="fh">꿈 찾기</p><a href="/d/">전체 목록</a><a href="/c/animal/">동물 꿈</a><a href="/c/person/">사람 꿈</a><a href="/gilmong/">길몽 모음</a><a href="/hyungmong/">흉몽 모음</a><a href="/taemong/">태몽</a></nav>
+    <nav class="f-col" aria-label="꿈 찾아보기"><p class="fh">꿈 찾기</p><a href="/d/">전체 목록</a><a href="/c/animal/">동물 꿈</a><a href="/c/person/">사람 꿈</a><a href="/gilmong/">길몽 모음</a><a href="/hyungmong/">흉몽 모음</a><a href="/taemong/">태몽</a><a href="/ask/">꿈 궁금증</a></nav>
     <nav class="f-col" aria-label="첩 시리즈"><p class="fh">첩 시리즈</p><a href="${SAJU}/">사주첩</a><a href="${SAENGIL}/">생일첩</a><a href="${TAROT}/">타로첩</a></nav>
     <nav class="f-col" aria-label="안내"><p class="fh">안내</p><a href="/about/">소개</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav>
   </div>
@@ -235,6 +236,7 @@ const DEEP_URLS = new Set([...Object.keys(DEEP), ...Object.keys(SYMDEEP)].map((k
 const NEW_1227 = new Set([...[...Object.entries(EXTRA_VARIANTS_E), ...Object.entries(EXTRA_VARIANTS_F)].flatMap(([s, vs]) => [`/d/${s}/`, ...vs.map((v) => `/d/${s}/${v.slug}/`)]), ...CATS.filter((c) => DREAMS.some((s) => s.fresh && s.cat === c.slug)).map((c) => `/c/${c.slug}/`), '/', '/d/', '/taemong/', '/gilmong/', '/hyungmong/']);
 const NEW_1226 = new Set([...Object.entries(EXTRA_VARIANTS_C), ...Object.entries(EXTRA_VARIANTS_D)].flatMap(([s, vs]) => vs.map((v) => `/d/${s}/${v.slug}/`)));   /* 새로 넣은 쪽만 새 날짜 */
 const modOf = (u) => {
+  if (u.startsWith('/ask/')) return '2026-12-27';
   if (u === '/first-dream/' || u === '/mix/' || NEW_1226.has(u)) return '2026-12-26';
   const k = u.replace(/^\/d\//, '').replace(/\/$/, ''), fs27 = bySlug[k.split('/')[0]];
   if (u.startsWith('/d/') && fs27 && fs27.fresh) return fs27.fresh;
@@ -527,6 +529,8 @@ ${homeToday()}
 <section class="wrap newin"><div class="sec-row"><h2 class="sec">새로 들어온 꿈</h2><a href="/d/">전체 보기 →</a></div>
 <nav class="hot" aria-label="새로 들어온 꿈">${NEWS.map((s) => `<a href="${sUrl(s)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(kkum(s.name.split('·')[0]))}</a>`).join('')}</nav></section>
 <div class="wrap home-cp">${dynBanner('kkumcheop')}</div>
+<section class="wrap askin"><div class="sec-row"><h2 class="sec">이런 것도 궁금하시죠?</h2><a href="/ask/">모두 보기 →</a></div>
+<nav class="ask-g" aria-label="꿈 궁금증">${ASK.slice(0, 6).map((a) => `<a href="${askUrl(a)}"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav></section>
 <section class="wrap how"><h2 class="sec">꿈첩은 이렇게 써요</h2><ol>
 <li><span class="num">1</span><div><b>꿈에 나온 것 하나</b><p>뱀, 이빨, 돌아가신 할머니처럼 가장 또렷했던 것 하나만 적어요.</p></div></li>
 <li><span class="num">2</span><div><b>상황 고르기</b><p>뱀에게 물렸는지, 뱀을 잡았는지에 따라 뜻이 달라요. 장면마다 풀이가 따로 있어요.</p></div></li>
@@ -650,6 +654,41 @@ ${pick(['teeth/fall', 'chased/stranger', 'falling/height'])}
 /* 홈에 거는 때 — 12월 20일~2월 말 */
 const FIRST_DREAM_ON = (() => { const md = BUILD_ISO.slice(5, 10); return md >= '12-20' || md <= '02-28'; })();
 
+/* 2026-12-27 꿈 궁금증 — 꿈 이름이 아니라 꿈 자체를 묻는 말(유효기간·말하면·파는 법·악몽…). 글은 data/ask.mjs */
+const askUrl = (a) => `/ask/${a.slug}/`;
+const askList = (list) => `<nav class="ask-g" aria-label="꿈 궁금증">${list.map((a) => `<a href="${askUrl(a)}"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></a>`).join('')}</nav>`;
+function askPages() {
+  const go = (k) => { const [a, b] = k.split('/'), s = bySlug[a], v = b && s && s.variants.find((x) => x.slug === b); if (!s || (b && !v)) throw new Error('ask: 없는 꿈 ' + k); return b ? `<a href="${vUrl(s, v)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(v.title)}</a>` : `<a href="${sUrl(s)}"><span class="hot-ic">${iconSvg(s)}</span>${esc(kkum(s.name.split('·')[0]))}</a>`; };
+  ASK.forEach((a, i) => {
+    const url = askUrl(a), others = [...ASK.slice(i + 1), ...ASK.slice(0, i)].slice(0, 6);
+    const body = `
+${crumbNav([['꿈첩', '/'], ['꿈 궁금증', '/ask/']])}
+<h1>${esc(a.title.split(' — ')[0])}</h1>
+<p class="callout ask-a">${esc(a.a)}</p>
+${a.p.map(([h, t], n) => `<section>\n<h2>${esc(h)}</h2>\n${paras(t.split('\n\n').map(esc))}\n</section>${n === 1 ? `\n${dynBanner('kkumcheop')}` : ''}`).join('\n')}
+<section>
+<h2>이어서 찾아보는 꿈</h2>
+<nav class="hot ask-hot">${a.go.map(go).join('')}</nav>
+${SEARCH('big')}
+</section>
+<section>
+<h2>다른 궁금증</h2>
+${askList(others)}
+<a class="more-btn" href="/ask/">꿈 궁금증 ${ASK.length}가지 모두 보기</a>
+</section>
+${a.src ? `<p class="note">참고: ${a.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>` : ''}
+`;
+    write(url, shell({ url, title: a.title, desc: `${a.a} ${a.p[0][1].split('\n\n')[0]}`.match(/^.{70,}?[.?!](?= |$)|^.*$/)[0], body, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: '꿈 궁금증', url: '/ask/' }, { name: a.name, url }]), { ...article(a.title, a.a, url), datePublished: '2026-12-27' }] }));
+  });
+  const title = '꿈 궁금증 — 꿈 유효기간, 꿈 파는 법, 악몽 안 꾸는 법', desc = `좋은 꿈은 언제까지 갈까, 말하면 효력이 없어질까, 낮잠 꿈은 개꿈일까. 꿈을 두고 많이 묻는 ${ASK.length}가지에 짧게 답했어요.`;
+  write('/ask/', shell({ url: '/ask/', title, desc, body: `
+${crumbNav([['꿈첩', '/']])}
+<h1>꿈 궁금증</h1>
+<p class="lead">좋은 꿈을 꿨는데 말해도 되는지, 악몽은 어떻게 하면 덜 꾸는지. 많이들 물으시는 것만 모았습니다.</p>
+${askList(ASK)}
+`, jsonld: [crumbs([{ name: '꿈첩', url: '/' }, { name: '꿈 궁금증', url: '/ask/' }])] }));
+}
+
 function staticPages() {
   const doc = (url, title, desc, body) => write(url, shell({ url, title, desc, body: `<div class="overline">꿈첩</div><h1>${title}</h1><section>${body}</section>` }));
   doc('/about/', '꿈첩 소개', '꿈첩은 사주첩·생일첩과 함께하는 꿈해몽 사전입니다.', `
@@ -679,6 +718,7 @@ function indexJson() {
     items.push({ t: q(s), u: sUrl(s), k: [s.name, ...(s.aliases || [])].join(' '), l: '' });
     for (const v of s.variants) if (!(HUB[`${s.slug}/${v.slug}`] && v.title === q(bySlug[HUB[`${s.slug}/${v.slug}`]]))) items.push({ t: v.title, u: vUrl(s, v), k: v.k ? s.name + ' ' + v.k : s.name, l: v.luck });
   }
+  for (const a of ASK) items.push({ t: a.name, u: askUrl(a), k: a.k, l: '' });
   items.push({ t: '새해 첫 꿈', u: '/first-dream/', k: '새해 첫꿈 새해첫꿈 새해꿈 신년꿈 신년 1월1일꿈 설날꿈', l: '' });   /* 1월 초에 첫 화면에서 이 말로 찾는다 */
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(items));
 }
@@ -716,7 +756,7 @@ fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 for (const s of DREAMS) { symbolPage(s); s.variants.forEach((v, i) => variantPage(s, v, i)); }
 CATS.forEach((c) => { if (DREAMS.some((s) => s.cat === c.slug)) catPage(c); });
 luckPage('good'); luckPage('bad'); taemongPage(); firstDreamPage(); mixPage();
-homePage(); dictPage(); staticPages(); journalPage(); indexJson(); sitemap();
+homePage(); dictPage(); staticPages(); askPages(); journalPage(); indexJson(); sitemap();
 console.log(`꿈첩 빌드 완료: 상징 ${DREAMS.length}, 상황 ${DREAMS.reduce((a, s) => a + s.variants.length, 0)}, 페이지 ${urls.length} · 오늘 ${tg.kor}일`);
 
 /* RSS 피드 — 네이버 서치어드바이저에 한 번 등록하면 새 글을 알아서 가져간다 (tools/feeds.mjs) */
