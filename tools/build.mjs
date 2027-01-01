@@ -179,6 +179,7 @@ ${GA}
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.desc)}">
 <link rel="canonical" href="${SITE}${o.url}">
+<meta name="google-adsense-account" content="ca-pub-9924140539322407">
 <meta name="naver-site-verification" content="43e59931542f2de4dafe5651d4511709e31e3017">
 <meta name="naver-site-verification" content="65b80458c8d3b90078ab55e4a3c3a2c7dee6332f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -211,7 +212,7 @@ ${AD_TURN}
 <main>
 ${o.home ? o.body : `<div class="doc">
 ${o.body}
-${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : `<div data-nshop="${o.nshop || ''}" hidden></div>` + dynBanner('kkumcheop')}
+${/^\/(about|contact|terms|privacy)\//.test(o.url) || o.noDyn ? '' : `<div data-nshop="${o.nshop || ''}" hidden></div>` + dynBanner('kkumcheop')}
 <div class="again"><b>다른 꿈도 꾸셨나요?</b>${SEARCH('big')}</div>
 </div>`}
 </main>
@@ -220,14 +221,14 @@ ${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : `<div data-nshop="$
     <div class="f-about"><div class="f-brand">꿈첩</div><p>옛 해몽과 꿈 심리를 함께 보고 적은 풀이입니다. 같은 꿈도 사람마다 다르니 재미로 보시고, 큰일은 꿈으로 정하지 마세요.</p></div>
     <nav class="f-col" aria-label="꿈 찾아보기"><p class="fh">꿈 찾기</p><a href="/d/">전체 목록</a><a href="/c/animal/">동물 꿈</a><a href="/c/person/">사람 꿈</a><a href="/gilmong/">길몽 모음</a><a href="/hyungmong/">흉몽 모음</a><a href="/taemong/">태몽</a><a href="/ask/">꿈 궁금증</a></nav>
     <nav class="f-col" aria-label="첩 시리즈"><p class="fh">첩 시리즈</p><a href="${SAJU}/">사주첩</a><a href="${SAENGIL}/">생일첩</a><a href="${TAROT}/">타로첩</a></nav>
-    <nav class="f-col" aria-label="안내"><p class="fh">안내</p><a href="/about/">소개</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav>
+    <nav class="f-col" aria-label="안내"><p class="fh">안내</p><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav>
   </div>
   <p class="wrap f-copy">© 꿈첩</p>
 </footer>
 <nav class="tabbar" aria-label="아래 메뉴">${TABS.map(([u, k, n]) => `<a href="${u}"${SECTION_OF(o.url) === k ? ' aria-current="page"' : ''}>${ico(k)}${n}</a>`).join('')}</nav>
 <script src="/js/app.js" defer></script>${o.extraScript || ''}
 <script src="/js/a2hs.js" data-a2hs data-name="꿈첩" data-body="매일 아침 꾼 꿈, 검색 없이 한 번에 찾아보세요." data-after=".dj,.dj-home,.hero-sub,.doc h1" data-need="kkumcheop.journal.v1" data-key="kkumcheop.a2hs.v1" data-sw="/sw.js" defer></script>
-${/^\/(about|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/cp-stick.js" data-sub="kkumcheop" data-above=".tabbar" defer></script><script src="https://sajucheop.com/js/nshop.js" defer></script>'}
+${/^\/(about|contact|terms|privacy)\//.test(o.url) || o.noDyn ? '' : '<script src="/js/cp-stick.js" data-sub="kkumcheop" data-above=".tabbar" defer></script><script src="https://sajucheop.com/js/nshop.js" defer></script>'}
 </body>
 </html>
 `;
@@ -746,20 +747,26 @@ function staticPages() {
 <p>꿈첩(夢帖)은 <a href="${SAJU}/">사주첩</a>과 <a href="${SAENGIL}/">생일첩</a>을 만든 곳에서 함께 꾸리는 꿈해몽 사이트입니다. 첩(帖)은 글을 모아 묶던 책을 말합니다. 여기에는 꿈 풀이를 한 장씩 모으고 있습니다.</p>
 <p>같은 뱀꿈도 물렸는지, 잡았는지, 집에 들어왔는지에 따라 풀이가 다릅니다. 그래서 장면마다 쪽을 따로 두고, 예부터 어떻게 풀었는지와 요즘 어떤 때 꾸는 꿈인지를 같이 적었습니다. 태몽으로도 보는 꿈은 태몽 풀이도 있습니다.</p>
 <p>꿈은 앞날을 맞히는 도구가 아닙니다. 아침에 꿈이 마음에 걸릴 때 펴 보고 덮으시면 됩니다. 병이나 돈처럼 큰일은 꿈 말고 전문가에게 물어보세요. 꿈을 두고 많이 묻는 것은 <a href="/ask/">꿈 궁금증</a>에 모아 두었습니다.</p>
-<p>찾기 칸에 친 말은 쓰시는 기기 안에서만 찾고 서버로 보내지 않습니다. 문의는 <a href="${SAJU}/">사주첩</a> 하단 연락처를 이용해 주세요.</p>`);
+<p>찾기 칸에 친 말은 쓰시는 기기 안에서만 찾고 서버로 보내지 않습니다. 찾는 꿈이 없거나 풀이가 이상하면 <a href="/contact/">문의</a>로 알려 주세요.</p>`);
+  doc('/contact/', '문의', '꿈첩에 없는 꿈이나 이상한 풀이를 인스타그램 메시지로 알려 주세요. 확인하고 고치거나 새로 씁니다.', `
+<p>찾는 꿈이 없거나 풀이가 이상하면 알려 주세요. 확인하고 고치거나 새로 씁니다.</p>
+<h3>보내는 곳</h3><p><a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">인스타그램 @sajucheop</a> 메시지로 보내 주세요. 사주첩과 함께 쓰는 계정입니다.</p>
+<h3>없는 꿈을 알려 주실 때</h3><p>무엇이 나왔고 어떻게 됐는지 한 줄이면 됩니다. "큰 뱀이 집에 들어왔는데 쫓아냈다"처럼 적어 주시면 알맞은 쪽을 찾거나 새로 쓰기 쉽습니다. 많이 물어보시는 꿈부터 씁니다.</p>
+<h3>답하기 어려운 것</h3><p>꿈을 한 분씩 따로 풀어 드리지는 못합니다. 악몽이 이어져 잠을 못 주무신다면 꿈풀이보다 병원 상담이 먼저입니다.</p>
+<p class="note">이름이나 전화번호는 적지 마세요.</p>`);
   doc('/terms/', '이용약관', '꿈첩 이용약관.', `
 <p>꿈첩(이하 "사이트")은 꿈의 상징을 전통 해몽과 심리학적 관점에서 풀이해 제공하는 무료 정보 서비스입니다.</p>
 <h3>1. 콘텐츠의 성격</h3><p>사이트의 해몽은 참고·오락용 콘텐츠이며 미래를 예측하거나 보장하지 않습니다. 건강·재산·인간관계 등 중요한 결정은 반드시 스스로의 판단과 전문가의 조언에 따르세요.</p>
 <h3>2. 책임의 한계</h3><p>사이트는 콘텐츠를 이용하다 생긴 어떤 손해에도 책임지지 않습니다.</p>
 <h3>3. 저작권</h3><p>사이트의 글과 디자인은 꿈첩에 저작권이 있습니다. 출처를 밝힌 인용과 링크는 자유롭게 하실 수 있으나, 무단 복제·재배포는 금지합니다.</p>
-<h3>4. 광고</h3><p>사이트는 Google AdSense 광고를 게재하며, 광고 수익으로 운영됩니다.</p>
+<h3>4. 광고</h3><p>사이트는 쿠팡 파트너스 같은 제휴 광고와 Google AdSense 광고를 실을 수 있고, 그 수익으로 운영합니다.</p>
 <p class="note">시행일: 2026-09-05</p>`);
   doc('/privacy/', '개인정보처리방침', '꿈첩 개인정보처리방침.', `
 <p>꿈첩은 방문자의 개인정보를 소중히 다룹니다.</p>
 <h3>1. 수집하는 정보</h3><p>사이트는 회원가입을 받지 않으며 이름·연락처 등 개인정보를 직접 수집하지 않습니다. 검색창에 넣은 말은 어떤 꿈을 더 풀이할지 정하려고 Google Analytics 통계에 남기며, 누가 찾았는지는 알 수 없습니다. 이름이나 연락처는 검색창에 넣지 마세요.</p>
-<h3>2. 쿠키와 제3자 서비스</h3><p>사이트는 방문 통계를 위해 Google Analytics를, 광고 게재를 위해 Google AdSense를 사용합니다.${hasCoupang() ? ' 태몽 풀이의 쿠팡 링크(쿠팡 파트너스)를 누르면 쿠팡으로 이동하며, 그 뒤 구매가 생기면 꿈첩이 일정액의 수수료를 받을 수 있습니다. 이 과정의 쿠키는 쿠팡이 관리합니다.' : ''} Google은 쿠키를 이용해 방문 기록과 관심사에 맞춘 광고를 보여줄 수 있습니다. 맞춤 광고는 <a href="https://www.google.com/settings/ads" rel="noopener">Google 광고 설정</a>에서, 쿠키 사용은 브라우저 설정에서 거부할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google 정책 페이지</a>를 참고하세요.</p>
+<h3>2. 쿠키와 제3자 서비스</h3><p>사이트는 방문 통계를 위해 Google Analytics를, 광고 게재를 위해 Google AdSense를 쓸 수 있습니다.${hasCoupang() ? ' 태몽 풀이의 쿠팡 링크(쿠팡 파트너스)를 누르면 쿠팡으로 이동하며, 그 뒤 구매가 생기면 꿈첩이 일정액의 수수료를 받을 수 있습니다. 이 과정의 쿠키는 쿠팡이 관리합니다.' : ''} Google을 비롯한 광고 회사는 쿠키를 이용해 이 사이트나 다른 사이트에 방문한 기록을 바탕으로 광고를 보여 줄 수 있습니다. 맞춤 광고는 <a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>이나 <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>에서, 쿠키 사용은 브라우저 설정에서 거부할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google 정책 페이지</a>를 참고하세요.</p>
 <h3>3. 정보의 보관과 파기</h3><p>사이트가 직접 보관하는 개인정보는 없습니다.</p>
-<h3>4. 문의</h3><p>개인정보 관련 문의는 <a href="${SAJU}/">사주첩</a>의 연락처로 보내 주세요.</p>
+<h3>4. 문의</h3><p>개인정보 관련 문의는 <a href="/contact/">문의</a>에 적힌 곳으로 보내 주세요.</p>
 <p class="note">시행일: 2026-09-05</p>`);
   fs.writeFileSync(path.join(OUT, '404.html'), shell({ url: '/404', title: '페이지를 찾을 수 없습니다', desc: '꿈첩', body: `<h1>아직 없는 꿈이에요</h1><p class="lead">주소가 잘못되었거나 아직 풀이하지 않은 꿈입니다. 위 검색창에서 비슷한 상징을 찾아보세요.</p><p class="note"><a href="/">홈으로</a></p>` }));
 }
