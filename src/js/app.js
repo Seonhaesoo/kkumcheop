@@ -704,3 +704,13 @@
   box.parentNode.insertBefore(p, box.nextSibling);
   ev('dream_again', { n: same.length });
 })();
+
+/* 2027-01-02 '오늘 꾼 꿈이라면' — 날이 바뀌었는데 아직 새로 빌드되지 않은 새벽에는 <template> 에 넣어 둔 다음 날 글로 바꾼다 (한국 시각) */
+(function () {
+  'use strict';
+  var kst = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+  [].forEach.call(document.querySelectorAll('[data-next]'), function (el) {
+    var t = el.querySelector('template');
+    if (t && el.getAttribute('data-next') === kst) el.innerHTML = t.innerHTML;
+  });
+})();

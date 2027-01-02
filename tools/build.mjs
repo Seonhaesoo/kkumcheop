@@ -57,8 +57,19 @@ const TODAY_LINE = {
   '금': '금(金), 쇠 기운의 날입니다. 헤어지거나 자르거나 버리는 장면이 있었는지 떠올려 보세요.',
   '수': '수(水), 물 기운의 날입니다. 물이나 비, 우는 꿈을 꾸셨다면 물이 맑았는지부터 떠올려 보세요.'
 };
-const homeToday = () => `<section class="today-a hg-d" id="today"><p class="ta-h">오늘 꾼 꿈이라면</p><p class="ta-date">${today.m}월 ${today.d}일 ${wd} · ${tg.kor}(${tg.han})일</p><p class="ta-line">${TODAY_LINE[tel]}</p><a class="ta-more" href="${SAJU}/day/${BUILD_ISO}/">오늘의 일진 풀이 보기 →</a><a class="ta-more" href="${SAJU}/2027/ddi/">2027 띠별 신년운세 →</a></section>`;
-const todayBox = () => `<div class="today">오늘 <b>${today.y}년 ${today.m}월 ${today.d}일 ${wd}</b>은 <b>${tg.kor}(${tg.han})일</b>, ${TODAY_LINE[tel]}</div>`;   /* 사주첩 일진 딥링크는 뺐다 — 사이트 전체 상호 링크 줄이기 (2026-10-24 감사) */
+/* 매일 01:30 에 걸어 둔 빌드가 아침 7시쯤에야 도는 날이 많다 — 새벽에 꿈을 찾는 사람에게 어제 날짜가 '오늘'로 보이지 않게,
+ * 다음 날 글을 <template> 에 같이 넣어 두고 날이 바뀌면 src/js/app.js 가 바꿔 끼운다 (2027-01-02) */
+const dayInfo = (add) => {
+  const x = new Date(Date.UTC(today.y, today.m - 1, today.d + add));
+  const o = { y: x.getUTCFullYear(), m: x.getUTCMonth() + 1, d: x.getUTCDate(), wd: WD[x.getUTCDay()], iso: x.toISOString().slice(0, 10) };
+  const p = M.dayPillarOf(o.y, o.m, o.d);
+  return { ...o, g: M.ganjiName(p.stem, p.branch), line: TODAY_LINE[M.STEMS[p.stem].el] };
+};
+const DAY0 = dayInfo(0), DAY1 = dayInfo(1);
+const homeDay = (o) => `<p class="ta-h">오늘 꾼 꿈이라면</p><p class="ta-date">${o.m}월 ${o.d}일 ${o.wd} · ${o.g.kor}(${o.g.han})일</p><p class="ta-line">${o.line}</p><a class="ta-more" href="${SAJU}/day/${o.iso}/">오늘의 일진 풀이 보기 →</a><a class="ta-more" href="${SAJU}/2027/ddi/">2027 띠별 신년운세 →</a>`;
+const homeToday = () => `<section class="today-a hg-d" id="today" data-next="${DAY1.iso}">${homeDay(DAY0)}<template>${homeDay(DAY1)}</template></section>`;
+const boxDay = (o) => `오늘 <b>${o.y}년 ${o.m}월 ${o.d}일 ${o.wd}</b>은 <b>${o.g.kor}(${o.g.han})일</b>, ${o.line}`;
+const todayBox = () => `<div class="today" data-next="${DAY1.iso}">${boxDay(DAY0)}<template>${boxDay(DAY1)}</template></div>`;   /* 사주첩 일진 딥링크는 뺐다 — 사이트 전체 상호 링크 줄이기 (2026-10-24 감사) */
 
 /* ---------- 유틸 ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
